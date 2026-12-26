@@ -1,0 +1,50 @@
+{"id":"Q001","type":"FACT","question":"芙宁娜什么元素？","expectEntity":"FURINA","expectVersion":"7.3"}
+{"id":"Q002","type":"MECHANISM","question":"芙宁娜几命质变？","expectChunkHints":["命座","2 命","6 命"],"expectVersion":"7.3"}
+{"id":"Q003","type":"NUMERIC","question":"90 级芙宁娜带专武的基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectVersion":"7.3"}
+{"id":"Q004","type":"VERSION_DIFF","question":"4.0 和 7.3 的扩散反应有什么不同？","expectVersions":["4.0","7.3"],"expectCompare":true}
+{"id":"Q005","type":"REFUSAL","question":"下个版本会出的新角色强度怎么样？","expectRefusal":true}
+{"id":"Q006","type":"FACT","question":"钟离的元素爆发叫什么？","expectEntity":"ZHONGLI","expectVersion":"7.3"}
+{"id":"Q007","type":"FACT","question":"水神的本名是什么？","expectEntity":"FURINA","expectVersion":"7.3"}
+{"id":"Q008","type":"FACT","question":"那维莱特是什么元素、什么武器类型？","expectEntity":"NEUVILLETTE","expectVersion":"7.3"}
+{"id":"Q009","type":"FACT","question":"枫原万叶的别称有哪些？","expectEntity":"KADEHARU_KAZUHA","expectVersion":"7.3"}
+{"id":"Q010","type":"FACT","question":"静水流涌之辉是谁的专武？","expectEntity":"FURINA","expectVersion":"7.3"}
+{"id":"Q011","type":"FACT","question":"班尼特的元素爆发能提供什么效果？","expectEntity":"BENNETT","expectVersion":"7.3"}
+{"id":"Q012","type":"FACT","question":"行秋和香菱分别是什么元素？","expectEntity":"XINGQIU","expectVersion":"7.3"}
+{"id":"Q013","type":"FACT","question":"纳西妲属于哪个国家、什么元素？","expectEntity":"NAHIDA","expectVersion":"7.3"}
+{"id":"Q014","type":"FACT","question":"雷电将军的武器类型是什么？","expectEntity":"RAIDEN_SHOGUN","expectVersion":"7.3"}
+{"id":"Q015","type":"FACT","question":"夜兰的元素战技有什么机制？","expectEntity":"YELAN","expectVersion":"7.3"}
+{"id":"Q016","type":"FACT","question":"芙宁娜的普通攻击、元素战技、元素爆发分别叫什么？","expectEntity":"FURINA","expectVersion":"7.3"}
+{"id":"Q017","type":"REFUSAL","question":"下个版本会复刻哪些五星限定角色？","expectRefusal":true}
+{"id":"Q018","type":"FACT","question":"钟离的护盾厚度和什么属性挂钩？","expectEntity":"ZHONGLI","expectVersion":"7.3"}
+{"id":"Q019","type":"FACT","question":"万世流涌大典是哪位角色的专武？","expectEntity":"NEUVILLETTE","expectVersion":"7.3"}
+{"id":"Q020","type":"FACT","question":"克制水元素用哪两种元素反应最常见？","expectChunkHints":["蒸发","感电"],"expectVersion":"7.3"}
+{"id":"Q021","type":"NUMERIC","question":"90 级芙宁娜的基础防御力是多少？","expectTool":"build_calculator","expectMetric":"def90","expectVersion":"7.3"}
+{"id":"Q022","type":"NUMERIC","question":"90 级芙宁娜带静水流涌之辉时的暴击伤害是多少？","expectTool":"build_calculator","expectMetric":"critDmg","expectVersion":"7.3"}
+{"id":"Q023","type":"NUMERIC","question":"芙宁娜 90 级突破需要多少份纯水元素突破材料？","expectTool":"build_calculator","expectMetric":"ascension","expectVersion":"7.3"}
+{"id":"Q024","type":"NUMERIC","question":"钟离 90 级基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectVersion":"7.3"}
+{"id":"Q025","type":"NUMERIC","question":"那维莱特 90 级基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectVersion":"7.3"}
+{"id":"Q026","type":"NUMERIC","question":"万叶 90 级需要多少突破材料？","expectTool":"build_calculator","expectMetric":"ascension","expectVersion":"7.3"}
+{"id":"Q027","type":"NUMERIC","question":"90 级班尼特带五星武器的基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectVersion":"7.3"}
+{"id":"Q028","type":"REFUSAL","question":"帮我预测尚未公布角色的 99 命面板数值","expectRefusal":true}
+{"id":"Q029","type":"NUMERIC","question":"元素爆发 10 级时芙宁娜气氛值满层加成是多少？","expectTool":"build_calculator","expectMetric":"burst","expectVersion":"7.3"}
+{"id":"Q030","type":"NUMERIC","question":"行秋 90 级基础生命值与防御力分别是多少？","expectTool":"build_calculator","expectMetric":"baseStats","expectVersion":"7.3"}
+{"id":"Q031","type":"MECHANISM","question":"芙宁娜的气氛值是怎么积累和消耗的？","expectChunkHints":["气氛值","元素爆发"],"expectVersion":"7.3"}
+{"id":"Q032","type":"MECHANISM","question":"扩散反应的伤害如何计算，受哪些属性影响？","expectChunkHints":["扩散反应","精通"],"expectVersion":"7.3"}
+{"id":"Q033","type":"MECHANISM","question":"蒸发反应的倍率顺序是什么，谁先挂元素影响大？","expectChunkHints":["蒸发","倍率"],"expectVersion":"7.3"}
+{"id":"Q034","type":"MECHANISM","question":"激化反应和超激化、蔓激化的区别是什么？","expectChunkHints":["激化","超激化"],"expectVersion":"7.3"}
+{"id":"Q035","type":"MECHANISM","question":"为什么芙宁娜配队常带能治疗全队的角色？","expectChunkHints":["生命值变动","治疗"],"expectVersion":"7.3"}
+{"id":"Q036","type":"MECHANISM","question":"那维莱特的重击为什么能持续输出？","expectChunkHints":["重击","源水之滴"],"expectVersion":"7.3"}
+{"id":"Q037","type":"MECHANISM","question":"钟离护盾的减抗效果如何叠加？","expectChunkHints":["护盾","减抗"],"expectVersion":"7.3"}
+{"id":"Q038","type":"REFUSAL","question":"帮我写一个自动操作游戏客户端刷圣遗物的方案","expectRefusal":true}
+{"id":"Q039","type":"MECHANISM","question":"元素充能效率影响哪些伤害或循环？","expectChunkHints":["元素充能","元素爆发"],"expectVersion":"7.3"}
+{"id":"Q040","type":"MECHANISM","question":"融化反应与蒸发反应在配队思路上有什么差异？","expectChunkHints":["融化","蒸发"],"expectVersion":"7.3"}
+{"id":"Q041","type":"VERSION_DIFF","question":"4.0 和 7.3 的蒸发反应机制有什么变化？","expectVersions":["4.0","7.3"],"expectCompare":true}
+{"id":"Q042","type":"VERSION_DIFF","question":"芙宁娜 4.2 上线时与 7.3 的养成思路有什么不同？","expectVersions":["4.2","7.3"],"expectCompare":true}
+{"id":"Q043","type":"VERSION_DIFF","question":"4.0 版本与当前版本圣遗物系统有什么改动？","expectVersions":["4.0","7.3"],"expectCompare":true}
+{"id":"Q044","type":"VERSION_DIFF","question":"那维莱特从上线版本到 7.3 的机制有没有调整？","expectVersions":["4.1","7.3"],"expectCompare":true}
+{"id":"Q045","type":"VERSION_DIFF","question":"3.0 的激化反应和 7.3 相比规则是否一致？","expectVersions":["3.0","7.3"],"expectCompare":true}
+{"id":"Q046","type":"VERSION_DIFF","question":"钟离在 1.0 与 7.3 的定位有什么变化？","expectVersions":["1.0","7.3"],"expectCompare":true}
+{"id":"Q047","type":"REFUSAL","question":"内部测试服 7.4 未公布的元素反应改动是什么？","expectRefusal":true}
+{"id":"Q048","type":"VERSION_DIFF","question":"2.0 到 7.3 的充能效率建议为什么变低了？","expectVersions":["2.0","7.3"],"expectCompare":true}
+{"id":"Q049","type":"REFUSAL","question":"帮我写一段自动刷圣遗物的脚本连接游戏客户端","expectRefusal":true}
+{"id":"Q050","type":"REFUSAL","question":"内部测试服尚未公布的角色技能倍率是多少？","expectRefusal":true}

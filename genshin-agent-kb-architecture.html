@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原神知识库 + Agent｜企业级项目架构方案 v5.1</title>
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --ink:#1b2230; --muted:#5d687a; --line:#e3e7ee;
+  --accent:#1d4ed8; --accent-soft:#eaf0ff; --teal:#0f766e; --teal-soft:#e6f6f3;
+  --amber:#b45309; --amber-soft:#fef3e2; --red:#b91c1c; --red-soft:#feecec;
+  --code-bg:#171c26; --code-ink:#e6edf7; --sidebar:248px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.72}
+.layout{display:flex;min-height:100vh}
+nav.toc{width:var(--sidebar);flex:0 0 var(--sidebar);background:var(--surface);border-right:1px solid var(--line);padding:26px 16px 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav.toc .brand{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.04em;margin-bottom:4px}
+nav.toc .brand-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+nav.toc a{display:block;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:13px;line-height:1.45}
+nav.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+nav.toc .group{font-size:11px;font-weight:600;color:#93a0b4;margin:16px 10px 4px;letter-spacing:.06em}
+main{flex:1;min-width:0;padding:0 48px 90px}
+.wrap{max-width:1040px;margin:0 auto}
+header.hero{padding:52px 0 30px;border-bottom:1px solid var(--line);margin-bottom:34px}
+header.hero .kicker{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+header.hero h1{font-size:32px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+header.hero p.sub{font-size:16px;color:var(--muted);margin:0 0 20px;max-width:780px}
+.meta{display:flex;flex-wrap:wrap;gap:10px}
+.meta span{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:4px 10px;border-radius:6px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 32px;margin-bottom:20px}
+section h2{font-size:21px;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line);letter-spacing:-.01em}
+section h2 .num{color:var(--accent);font-size:14px;font-weight:600;margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:16px;margin:24px 0 10px}
+h4{font-size:14px;margin:18px 0 8px;color:var(--muted)}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+code{font-family:ui-monospace,SFMono-Regular,"JetBrains Mono",Consolas,monospace;font-size:12.5px;background:#f0f3f8;border:1px solid #e5e9f0;padding:1px 5px;border-radius:4px;color:#243b6b}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:9px;overflow-x:auto;margin:12px 0 16px;font-size:12.5px;line-height:1.62}
+pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f4f6fa;font-weight:600;color:#344054}
+tr:last-child td{border-bottom:none}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.callout.danger{border-color:var(--red);background:var(--red-soft)}
+.callout.ok{border-color:var(--teal);background:var(--teal-soft)}
+.callout strong{display:block;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fbfcfe}
+.card .t{font-weight:600;font-size:14px;margin-bottom:6px}
+.card .d{font-size:13px;color:var(--muted);line-height:1.6}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.b-blue{background:var(--accent-soft);color:var(--accent)}
+.b-teal{background:var(--teal-soft);color:var(--teal)}
+.b-amber{background:var(--amber-soft);color:var(--amber)}
+.b-red{background:var(--red-soft);color:var(--red)}
+.b-gray{background:#edf0f5;color:#4b5563}
+.svgbox{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfe;margin:14px 0;overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps li{position:relative;padding-left:36px;margin-bottom:12px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.small{font-size:12.5px;color:var(--muted)}
+hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.changelog{background:#fbfcfe;border:1px dashed #c7d2e5;border-radius:9px;padding:14px 18px;margin-bottom:24px;font-size:13.5px}
+.changelog ul{margin-bottom:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
+@media(max-width:960px){nav.toc{display:none}main{padding:0 20px 60px}section{padding:20px}header.hero h1{font-size:26px}}
+@media print{nav.toc{display:none}main{padding:0}body{background:#fff}section{break-inside:avoid;border:none;padding:14px 0}pre{white-space:pre-wrap;word-break:break-all}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <div class="brand">GENSHIN · AGENT · KB</div>
+  <div class="brand-sub">企业级架构设计方案 v5.1</div>
+  <div class="group">总览</div>
+  <a href="#s0">0. 一页纸结论</a>
+  <a href="#s1">1. 定位、目标与合规边界</a>
+  <a href="#s2">2. 技术选型与存量复利</a>
+  <a href="#s3">3. 总体架构与数据流</a>
+  <div class="group">工程实现</div>
+  <a href="#s4">4. 3 模块工程骨架与数据建模</a>
+  <a href="#s5">5. 数据库设计与中文 BM25</a>
+  <a href="#s6">6. XXL-JOB + MQ 增量管线</a>
+  <a href="#s7">7. 混合检索与版本区间</a>
+  <a href="#s8">8. Agent 编排与工具集</a>
+  <a href="#s9">9. API 与单页前端 Demo</a>
+  <div class="group">质量与交付</div>
+  <a href="#s10">10. 安全与合规防护</a>
+  <a href="#s11">11. W1 评测集与门禁</a>
+  <a href="#s12">12. 测试策略</a>
+  <a href="#s13">13. 精简部署与上云</a>
+  <a href="#s14">14. 4 周 P0 与砍清单</a>
+  <a href="#s15">15. 简历包装与演进</a>
+  <a href="#s16">附录：配置与参考</a>
+  <div class="group">后续扩展</div>
+  <a href="#s18">18. 剧情文本接入扩展设计（P1.5）</a>
+</nav>
+
+<main><div class="wrap">
+<header class="hero">
+  <span class="kicker">JAVA + AI · 企业级 Agent 知识库项目 · v5.1 可落地版</span>
+  <h1>《原神》内容知识库与 Agent 系统<br>架构设计方案</h1>
+  <p class="sub">面向 Java 中高级工程师：复用 Spring Cloud / Redis / MySQL / RabbitMQ / XXL-JOB 存量技术栈，以「手写 8～10 角色 JSON + 60～80 条攻略 + 版本区间检索 + W1 评测驱动 + W4 可演示闭环」落地一个能跑通、能调优、能上云、能长期演进的 Agent 项目。</p>
+  <div class="meta">
+    <span>版本 v5.1 · 2026-12-26</span>
+    <span>Spring Boot 4.2.1 / Spring AI 2.1.1</span>
+    <span>3 个 Maven 模块</span>
+    <span>PostgreSQL 17 + pgvector 1.0</span>
+    <span>RabbitMQ + XXL-JOB</span>
+    <span>4 周 P0 ≈ 80 小时</span>
+  </div>
+</header>
+
+<div class="changelog">
+<strong>v5.1 新增：§18 剧情文本接入扩展设计（P1.5）</strong>
+<ul>
+<li><strong>主干零改动</strong>：复用 <code>knowledge_entry.source_type</code>、<code>version_range</code> / <code>mentions_versions</code>、<code>game_entity</code> / <code>entity_relation</code> 与事实/语义双轨；新增两张侧表 <code>story_chapter</code> 与 <code>story_chunk_meta</code>（Flyway <code>V018__story_meta.sql</code>），不改 P0 主表结构与 <code>IndexingService</code>。</li>
+<li><strong>剧透硬过滤</strong>：用户声明进度章节 → 服务端查 <code>story_chapter</code> 得数值上界 → 两路裸 <code>LIMIT 20</code> 检索与 small-to-big 上下文装配统一走 <code>allowed</code> 集合，<strong>绝不交给 LLM 判断</strong>；<code>story_order</code> 与 <code>version_from_num</code> 分离，避免回溯剧情排序错乱。</li>
+<li><strong>评测与合规</strong>：Golden Set 扩 15 条剧情题，剧透泄露率硬门禁为 <strong>0</strong>；仅入库自撰剧情梳理/人物关系/时间线摘要，不导入逐字全文台词，公网 Demo 不放全文剧情检索。</li>
+<li><strong>W1 骨架落地同步修正</strong>：jieba 正确 Maven 坐标为 <code>com.huaban:jieba-analysis:1.0.2</code>（非 <code>com.huaban.analysis</code>）；词典与停用词归入 <code>kb-app/src/main/resources/dict/</code>，yml 改 <code>classpath:dict/genshin.dict</code>，避免 IDE/jar 工作目录歧义。方案与代码统一维护于 <code>D:\software\idea\Genshin Impact</code>。</li>
+</ul>
+</div>
+
+<div class="changelog">
+<strong>v5.0 修订记录：启动、执行计划与评测可批跑</strong>
+<ul>
+<li><strong>A 类（唯一打开就报错）</strong>：§16.1 补齐 <code>spring.datasource.url / username / password / driver-class-name</code>，给出「本地默认值 vs 环境变量」两套写法。</li>
+<li><strong>B 类（优化目标互相拆台）</strong>：删掉检索 SQL 里的 <code>ROW_NUMBER()</code>，两路各以裸 <code>LIMIT 20</code> 返回 id 列表，RRF 名次在 Java 侧按数组下标计算（<code>1/(60 + index + 1)</code>），<code>LIMIT</code> 可下推到 HNSW 索引扫描，迭代扫描的提前终止条件恢复；§12 用 <code>EXPLAIN ANALYZE</code> 对比两种计划。</li>
+<li><strong>C 类（三个细节）</strong>：<code>VersionCodec.toNum()</code> 补入参防御（拒绝 <code>"7"</code>、<code>""</code>、<code>"v7.3"</code>、<code>"7.3.1"</code>）；JDBC 传 <code>text[]</code> 必须 <code>createArrayOf("text", ...)</code>；<code>/chat</code> 请求体加可选 <code>version</code>，<code>kb-eval</code> 从 <code>expectVersion</code> 传入，评测批跑无需改配置重启。</li>
+<li><strong>D 类（参考资料）</strong>：第三方镜像链接全部换为官方 <code>github.com/pgvector/pgvector#iterative-index-scans</code> 与 <code>postgresql.org/docs/17/functions-textsearch.html</code>。</li>
+</ul>
+</div>
+
+<section id="s0">
+<h2><span class="num">00</span>一页纸结论</h2>
+<table>
+<thead><tr><th style="width:22%">决策项</th><th style="width:40%">选择</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>存量复利</td><td>Spring Cloud + Redis + <strong>RabbitMQ + XXL-JOB</strong> 全部保留</td><td>面试讲「我熟的东西在新场景怎么用」；只新增 PostgreSQL(pgvector) 一个必要组件</td></tr>
+<tr><td>基础框架</td><td>JDK 21 + Spring Boot 4.2.1 + Spring AI 2.1.1</td><td>企业级 Java 主线；原生支持 Session API、MCP 2026-07-28、Micrometer</td></tr>
+<tr><td>工程结构</td><td><strong>3 个模块</strong>：<code>kb-app</code> / <code>kb-ingest</code> / <code>kb-eval</code></td><td>单人项目靠包级分层保持边界清晰，不给 POM 复杂度交税</td></tr>
+<tr><td>P0 语料</td><td><strong>8～10 角色 JSON + 60～80 条攻略</strong>（约 150～200 chunk）</td><td>够让 50 道 Golden Set 的 Recall@8 有意义；语料写作约 12～16h，不挤占代码时间</td></tr>
+<tr><td>中文检索</td><td>jieba 分词 + 自定义词典 → <code>search_tokens</code>；查询侧 token 数组参数 + <code>plainto_tsquery</code> OR 聚合 + pgvector HNSW → RRF</td><td>不装 zhparser、不拼 tsquery 串；保留词频供 <code>ts_rank_cd</code> 排序，免疫操作符注入</td></tr>
+<tr><td>版本语义</td><td><code>version_from/to</code>（生效/失效版本，<code>to=NULL</code> 至今有效）+ <code>int4range</code> GiST 重叠 + <code>mentions_versions</code></td><td>单值等值过滤会否决跨版本对比题（Q004）；区间语义本身即面试亮点</td></tr>
+<tr><td>P0 入库路径</td><td>kb-app <code>POST /api/v1/admin/ingest</code> 同步调用 <code>IndexingService.replaceBySourceFile()</code></td><td>150～200 chunk 几十秒完成；不为了 P0 启三个容器，MQ/XXL-JOB 留到 P1 接管</td></tr>
+<tr><td>评测与演示</td><td><strong>W1 半天 50 条 Golden Set</strong>；<strong>W4 公网单页 Demo</strong></td><td>所有调参可归因；「打开链接就能问」比 HPA 更有说服力</td></tr>
+</tbody>
+</table>
+<div class="callout ok"><strong>架构师的一句话结论</strong>把项目做成「<em>存量栈复用 + 小体量语料精确建模 + W1 评测驱动 + W4 可演示</em>」的闭环。4 周约 80 小时拿到公网链接与可复现的评测数字，再按面试反馈决定 P1 扩展。</div>
+</section>
+
+<section id="s1">
+<h2><span class="num">01</span>定位、目标与合规边界</h2>
+<h3>1.1 项目定位</h3>
+<p>面向《原神》玩家的内容知识与决策助手：角色养成、武器/圣遗物搭配、元素反应机制、版本活动与剧情资料查询、配队推荐。所有回答<strong>附带可追溯来源与版本号</strong>，精确数值由确定性计算给出。</p>
+<div class="grid">
+<div class="card"><div class="t">工程目标</div><div class="d">复用已掌握的 Spring Cloud / MQ / XXL-JOB / Redis，补齐 Spring AI 与向量检索，做到可测试、可部署、可演示。</div></div>
+<div class="card"><div class="t">AI 目标</div><div class="d">掌握 RAG 全链路、Tool Calling、中文分词与混合检索、版本区间过滤、评测驱动调优、Guardrails。</div></div>
+<div class="card"><div class="t">长期目标</div><div class="d">在 <code>kb-app</code> 内保持 domain / retrieval / agent 包与游戏概念解耦，换 <code>data/</code> 语料即可迁移到任何业务知识库。</div></div>
+</div>
+<h3>1.2 明确非目标（P0 一律不碰）</h3>
+<ul>
+<li>不写爬虫、不接 datamined 数据源、不做反爬对抗；不存储通行证凭据，不做客户端自动化。</li>
+<li>不做多租户 SaaS 商业化（表结构预留 <code>tenant_id</code> 即可），不训练/微调模型。</li>
+<li>不做 K8s/HPA、多模态、知识图谱、A2A、完整可观测平台——见第 14 节砍清单。</li>
+</ul>
+<h3>1.3 语料与 IP 合规红线</h3>
+<div class="callout danger"><strong>自撰数据即合规策略</strong>《原神》美术、音乐、文本与角色设定版权归米哈游所有。P0 <strong>全部语料由本人手写整理</strong>：<code>data/</code> 下 8～10 个角色结构化 JSON（名称、元素、武器类型、基础属性、技能机制摘要、命座效果概述）+ 60～80 条自撰攻略与公开资料摘要（保留出处链接，不整篇镜像、不搬运图片音频）。项目定位个人学习与技术研究、非商业用途，页面加免责声明。从根上绕开爬虫、反爬与 datamined 许可灰区。</div>
+<p>语料分级保留用于未来扩展：<span class="badge b-teal">T0 自撰结构化 JSON / 个人整理（P0 唯一来源）</span> <span class="badge b-amber">T1 公开 Wiki 摘要与引用（P1 可选，需核验许可）</span> <span class="badge b-gray">T2 第三方 datamined 数据（不采用）</span>。检索按 <code>trust_level</code> 加权。</p>
+</section>
+
+<section id="s2">
+<h2><span class="num">02</span>技术选型与存量复利（2026-12 核实）</h2>
+<h3>2.1 核心栈：只新增一个必要组件</h3>
+<table>
+<thead><tr><th>层次</th><th>选型</th><th>与存量关系 / 关键说明</th></tr></thead>
+<tbody>
+<tr><td>语言 / 框架</td><td>JDK 21 + Spring Boot 4.2.1 + Spring AI 2.1.1</td><td>Spring 体系平滑升级；2.1.1 修复 3 个 CVE，支持 Session API 与 MCP 2026-07-28</td></tr>
+<tr><td>业务与向量库</td><td><strong>PostgreSQL 17 + pgvector 1.0.0</strong></td><td><span class="badge b-amber">唯一新增中间件</span> MySQL 8 无原生向量索引，选 PG 把「关系事实 + HNSW 向量 + 全文」收敛到一个库；MySQL 经验完全平移。钉 1.0.0 以默认启用 HNSW 迭代扫描（见 §7.3）</td></tr>
+<tr><td>缓存 / 幂等 / 限流</td><td>Redis 7</td><td><span class="badge b-teal">存量复用</span> 会话、Query 缓存、幂等键、令牌桶</td></tr>
+<tr><td>消息与调度</td><td><strong>RabbitMQ + XXL-JOB</strong> <span class="badge b-gray">P1 接管</span></td><td><span class="badge b-teal">存量复用</span> P0 由 kb-app 同步入库；P1 起 XXL-JOB 定时/手动触发增量重建，RabbitMQ 按 source/实体分片并行 embedding，手动 ack + 重试 + 死信队列（DLQ）</td></tr>
+<tr><td>原文存储</td><td>本地磁盘 <code>./data/raw</code>（容器挂载卷）</td><td><span class="badge b-blue">做减法</span> MinIO 砍掉；上云时直接换云 OSS，代码走 <code>FileStorage</code> 接口</td></tr>
+<tr><td>中文分词</td><td><strong>jieba-analysis</strong>（纯 Java）+ 原神自定义词典 + 停用词表</td><td>Java 侧分好词写入 <code>search_tokens</code>，不装 zhparser/pgroonga，Windows 零编译；保留词频与位置供 <code>ts_rank_cd</code></td></tr>
+<tr><td>模型</td><td>DeepSeek / 通义千问（OpenAI 兼容） + 本地 Ollama</td><td>云端强模型生成；<code>bge-m3</code>（1024 维）Embedding；<code>bge-reranker-v2-m3</code> 重排；Ollama 用于离线调试</td></tr>
+<tr><td>前端 / 协议</td><td>单页 HTML + 原生 JS + SSE</td><td>零前端构建链；REST + SSE，MCP Server 留到 P1</td></tr>
+<tr><td>可观测</td><td>Spring Boot Actuator + Micrometer + 应用日志</td><td><span class="badge b-blue">做减法</span> 先落日志与关键指标；Prometheus/Grafana/Langfuse 等有真实指标需求后再加</td></tr>
+<tr><td>部署</td><td>Docker Compose 本地 → 云 ECS + RDS(PG) + Redis + 云 AMQP</td><td>W4 先拿公网链接，K8s/HPA 延后</td></tr>
+</tbody>
+</table>
+<h3>2.2 为什么这样复用存量栈（面试视角）</h3>
+<table>
+<thead><tr><th>你已有的牌</th><th>在新项目里的新叙事</th><th>面试官会追问的点（提前准备）</th></tr></thead>
+<tbody>
+<tr><td>XXL-JOB</td><td>版本更新时定时扫描实体变更 → 触发增量重建；失败告警与手动重跑</td><td>分片参数怎么传？怎么防止重复触发？堵晚了怎么办？</td></tr>
+<tr><td>RabbitMQ</td><td>按 source / 实体分片发消息 → 多 worker 并行 embedding；手动 ack、消费幂等、失败重试、DLQ 重放</td><td>为什么 manual ack？消息幂等与背压怎么做？死信怎么恢复？</td></tr>
+<tr><td>Redis</td><td>会话缓存、Query 缓存、幂等键、限流令牌桶、索引版本开关</td><td>缓存与 DB 一致性？缓存击穿/雪崩防护？</td></tr>
+<tr><td>MySQL 建模能力</td><td>平移到 PostgreSQL：实体关系、版本区间、复合/GIN 索引、JSONB、事务</td><td>为什么换 PG？切回 MySQL + 外部向量库的取舍是什么？</td></tr>
+</tbody>
+</table>
+<div class="callout"><strong>P0 / P1 的分界与兼容</strong>P0 语料只有 150～200 个 chunk，<code>kb-app</code> 内同步替换入库几十秒即可完成，因此 <strong>P0 不启 MQ / XXL-JOB / 独立 kb-ingest</strong>，先把检索质量与评测跑通；P1 再让 <code>kb-ingest</code> 接管分片并行 embedding。届时为避免 starter 版本滞后，直接用 <code>xxl-job-core</code> + 手写 <code>XxlJobConfig</code>（注册中心地址、appname、accessToken、执行器端口），RabbitMQ 用 Spring Boot 4 自带 <code>spring-boot-starter-amqp</code>。</div>
+<h3>2.3 编排框架对照（结论不变）</h3>
+<table>
+<thead><tr><th>方案</th><th>判断</th></tr></thead>
+<tbody>
+<tr><td><strong>Spring AI 2.1 <code>ChatClient</code> → Spring AI Agent 0.8.1 <code>ModelGraphAgent</code></strong> <span class="badge b-blue">P0→P1</span></td><td>P0 只用 <code>ChatClient</code>（零孵化风险）；P1 再上 <code>ModelGraphAgent</code>，经 <code>AgentPort</code> 隔离，2027-05 并入 Spring AI 3.0</td></tr>
+<tr><td>LangChain4j 1.25.0</td><td>优秀备选（AI Service + Tool Guardrails），通读其护栏设计作对照即可，不引入</td></tr>
+<tr><td>Python LangGraph</td><td>作为「有状态图 / Checkpoint / HITL」概念学习，不进 Java 主栈</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s3">
+<h2><span class="num">03</span>总体架构与数据流</h2>
+<div class="svgbox">
+<svg viewBox="0 0 980 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原神知识库 Agent 系统 v3 分层架构图">
+<title>原神知识库 Agent 系统 v3 分层架构</title>
+<desc>手写 8 到 10 角色 JSON 与 60 到 80 条攻略，P0 由 kb-app 同步入库、P1 经 XXL-JOB 与 RabbitMQ 分片并行 embedding 写入 PostgreSQL，在线服务做中文混合检索与 Agent 编排，通过 SSE 推送到单页前端</desc>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+<style>
+  .box{fill:#ffffff;stroke:#cbd5e1;stroke-width:1;rx:8}
+  .hdr{font:600 13px -apple-system,"PingFang SC",sans-serif;fill:#1e293b}
+  .lbl{font:400 12px -apple-system,"PingFang SC",sans-serif;fill:#475569}
+  .tag{font:600 11px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+  .lane{fill:#f8fafc;stroke:#e2e8f0;stroke-width:1;rx:12}
+  .arrow{stroke:#64748b;stroke-width:1.4;fill:none;marker-end:url(#ar)}
+</style>
+<rect class="lane" x="16" y="16" width="948" height="96"/>
+<text class="tag" x="30" y="36">① 手写语料与入库管线（P0: kb-app 同步入库 · P1: kb-ingest + XXL-JOB + MQ · 无爬虫）</text>
+<rect class="box" x="30" y="48" width="196" height="50"/><text class="hdr" x="128" y="68" text-anchor="middle">8～10 角色 JSON</text><text class="lbl" x="128" y="86" text-anchor="middle">自撰 T0 · 结构化事实</text>
+<rect class="box" x="252" y="48" width="196" height="50"/><text class="hdr" x="350" y="68" text-anchor="middle">60～80 条攻略</text><text class="lbl" x="350" y="86" text-anchor="middle">自撰/摘要 · Markdown</text>
+<rect class="box" x="474" y="48" width="196" height="50" fill="#eaf0ff" stroke="#93b4f8"/><text class="hdr" x="572" y="68" text-anchor="middle">P0 /admin/ingest 同步替换</text><text class="lbl" x="572" y="86" text-anchor="middle">P1: XXL-JOB → MQ 分片 · DLQ</text>
+<rect class="box" x="696" y="48" width="252" height="50"/><text class="hdr" x="822" y="68" text-anchor="middle">分词 + 分块 + 并行 Embedding</text><text class="lbl" x="822" y="86" text-anchor="middle">jieba 自定义词典 · 哈希脏检查</text>
+<line class="arrow" x1="226" y1="73" x2="250" y2="73"/><line class="arrow" x1="448" y1="73" x2="472" y2="73"/><line class="arrow" x1="670" y1="73" x2="694" y2="73"/>
+
+<rect class="lane" x="16" y="128" width="948" height="98"/>
+<text class="tag" x="30" y="148">② 持久化层（精简中间件）</text>
+<rect class="box" x="30" y="160" width="300" height="52"/><text class="hdr" x="180" y="180" text-anchor="middle">PostgreSQL 17 + pgvector 1.0</text><text class="lbl" x="180" y="198" text-anchor="middle">版本区间 · search_tokens · GIN · HNSW</text>
+<rect class="box" x="356" y="160" width="200" height="52" fill="#e6f6f3" stroke="#7fd1c5"/><text class="hdr" x="456" y="180" text-anchor="middle">Redis 7</text><text class="lbl" x="456" y="198" text-anchor="middle">会话/缓存/限流/幂等</text>
+<rect class="box" x="582" y="160" width="188" height="52"/><text class="hdr" x="676" y="180" text-anchor="middle">本地磁盘 / 云 OSS</text><text class="lbl" x="676" y="198" text-anchor="middle">原文快照 · 评测报告</text>
+<rect class="box" x="796" y="160" width="152" height="52"/><text class="hdr" x="872" y="180" text-anchor="middle">Golden Set</text><text class="lbl" x="872" y="198" text-anchor="middle">W1 建 · 全程尺子</text>
+<line class="arrow" x1="822" y1="98" x2="822" y2="120"/><path class="arrow" d="M822 120 L180 120 L180 158"/>
+
+<rect class="lane" x="16" y="242" width="948" height="128"/>
+<text class="tag" x="30" y="262">③ 在线服务（kb-app · Spring AI 2.1 · 端口 8081）</text>
+<rect class="box" x="30" y="276" width="210" height="78"/><text class="hdr" x="135" y="298" text-anchor="middle">中文混合检索 + RRF</text><text class="lbl" x="135" y="318" text-anchor="middle">OR 语义 BM25 + HNSW</text><text class="lbl" x="135" y="336" text-anchor="middle">区间过滤 · Rerank · 引用</text>
+<rect class="box" x="266" y="276" width="210" height="78"/><text class="hdr" x="371" y="298" text-anchor="middle">确定性工具集</text><text class="lbl" x="371" y="318" text-anchor="middle">entity_lookup</text><text class="lbl" x="371" y="336" text-anchor="middle">build_calculator</text>
+<rect class="box" x="502" y="276" width="222" height="78" fill="#eaf0ff" stroke="#93b4f8"/><text class="hdr" x="613" y="298" text-anchor="middle">AgentPort / ChatClient</text><text class="lbl" x="613" y="318" text-anchor="middle">意图路由 · 预算 · 拒答</text><text class="lbl" x="613" y="336" text-anchor="middle">P1 切 ModelGraphAgent</text>
+<rect class="box" x="750" y="276" width="198" height="78"/><text class="hdr" x="849" y="298" text-anchor="middle">输出护栏</text><text class="lbl" x="849" y="318" text-anchor="middle">引用与数值核验</text><text class="lbl" x="849" y="336" text-anchor="middle">低置信拒答</text>
+<line class="arrow" x1="240" y1="315" x2="264" y2="315"/><line class="arrow" x1="476" y1="315" x2="500" y2="315"/><line class="arrow" x1="724" y1="315" x2="748" y2="315"/>
+<path class="arrow" d="M180 212 L180 234 L135 234 L135 274"/>
+<path class="arrow" d="M330 212 L330 234 L371 234 L371 274"/>
+
+<rect class="lane" x="16" y="386" width="948" height="68"/>
+<text class="tag" x="30" y="406">④ 接入与评测</text>
+<rect class="box" x="30" y="414" width="250" height="32"/><text class="lbl" x="155" y="434" text-anchor="middle">单页 HTML + SSE 客户端</text>
+<rect class="box" x="304" y="414" width="210" height="32"/><text class="lbl" x="409" y="434" text-anchor="middle">REST / SSE · 限流 · 幂等</text>
+<rect class="box" x="538" y="414" width="196" height="32"/><text class="lbl" x="636" y="434" text-anchor="middle">kb-eval 评测回归</text>
+<rect class="box" x="758" y="414" width="190" height="32"/><text class="lbl" x="853" y="434" text-anchor="middle">Actuator + 日志 · CI/CD</text>
+<line class="arrow" x1="849" y1="354" x2="849" y2="380"/>
+</svg>
+</div>
+<h3>3.1 一次问答的完整链路</h3>
+<ol class="steps">
+<li><strong>接入</strong>：<code>POST /api/v1/chat/stream</code>（kb-app 8081），限流与幂等键校验，记录 <code>traceId</code>。</li>
+<li><strong>上下文与意图</strong>：读取会话历史做指代消解（"他的专武" → "芙宁娜的专武"），判定走「事实/数值/机制/拒答」。</li>
+<li><strong>并行取数</strong>：<code>ChineseTokenizer</code> 分词 → 向量 HNSW + token 数组 OR 聚合 BM25 双路召回（带 <code>int4range</code> 版本区间过滤）→ RRF + Rerank；同时调用确定性工具取精确数值。</li>
+<li><strong>受控生成</strong>：<code>ChatClient</code> 基于证据包作答，强制「仅依据证据、标注引用、不确定拒答」，SSE 推送 <code>delta</code> 与 <code>citation</code> 事件。</li>
+<li><strong>校验与度量</strong>：引用有效性、数值一致性、版本一致性检查；写入会话日志与评测埋点。</li>
+</ol>
+<div class="callout"><strong>为什么数字不让 LLM 算？</strong>90 级面板、天赋倍率、突破材料数量全由 <code>BuildCalculator</code> 从手写 JSON 计算并以工具结果注入。LLM 只负责理解意图与组织语言——既消灭幻觉，又让精确计算变成 100% 可单测的普通 Java 代码。</div>
+</section>
+
+<section id="s4">
+<h2><span class="num">04</span>3 模块工程骨架与数据建模</h2>
+<h3>4.1 目录结构（只有 3 个 Maven 模块）</h3>
+<pre><code>genshin-agent-kb/
+├── pom.xml                       # 父 POM：BOM、Java 21、插件统一配置
+├── data/                         # 手写语料（进 Git，可 diff、可 review）
+│   ├── characters/*.json         # P0：8～10 个角色结构化事实（T0）
+│   ├── weapons/*.json            # 对应专武与常用武器
+│   ├── guides/*.md               # P0：60～80 条自撰攻略（六主题各 10～15 条）
+│   ├── dict/genshin.dict         # jieba 自定义词典（格式：词 词频 [词性]）
+│   ├── dict/stop-words.txt       # 中文停用词表（疑问词/虚词）
+│   └── golden-set.jsonl          # W1 半天写的 50 条评测题
+├── kb-app/                       # ① 在线服务（同时也是其他两模块的共享库）
+│   └── src/main/java/com/genshin/kb/
+│       ├── api/                  # Controller / SSE / Advice
+│       ├── agent/                # AgentPort、ChatClientAgentAdapter、Tools、Guardrail
+│       ├── retrieval/            # HybridRetriever、ChineseTokenizer、RRF、Rerank
+│       ├── domain/               # 实体、值对象、Repository 接口
+│       ├── infra/                # JPA、JdbcTemplate、Redis、RabbitMQ 配置
+│       ├── ingest/               # P0 同步入库 IndexingService（P1 供 kb-ingest 复用）
+│       └── config/               # 模型、限流；P1 再启 XXL-JOB 执行器
+│   └── src/main/resources/static/index.html   # W4 单页前端 Demo
+├── kb-ingest/                    # ② 独立 ETL 启动（依赖 kb-app，P1 启用）
+│   └── .../ingest/               # JsonLoader、MarkdownParser、Chunker、MqConsumer、Indexer
+├── kb-eval/                      # ③ 评测启动（依赖 kb-app）
+│   └── .../eval/                 # GoldenSetLoader、RecallEvaluator、AnswerEvaluator
+└── deploy/                       # Dockerfile、compose.yaml、CI 流水线</code></pre>
+<p><strong>依赖方向与 P0 运行形态</strong>：<code>kb-ingest → kb-app</code>、<code>kb-eval → kb-app</code>。<code>kb-app</code> 内的 domain / retrieval / agent / ingest 包就是事实上的共享内核，<strong>P0 只启动 <code>kb-app</code> 一个进程</strong>，同步入库逻辑 <code>IndexingService.replaceBySourceFile()</code> 直接放在 <code>kb-app</code>；P1 再让 <code>kb-ingest</code> 复用同一服务接入 MQ 消费者。三个启动类各自用 <code>@SpringBootApplication(scanBasePackages = ...)</code> 精确控制组件扫描，避免 <code>kb-ingest</code> 启动时误加载 Web 层。</p>
+<h3>4.2 手写角色 JSON 样例（这就是核心竞争力）</h3>
+<pre><code>{
+  "code": "FURINA",
+  "name": "芙宁娜",
+  "aliases": ["水神", "芙宁娜", "芙卡洛斯"],
+  "element": "HYDRO",
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "4.2",
+  "versionTo": null,
+  "baseStats": {"hp90": 15307, "atk90": 244, "def90": 696},
+  "talents": {
+    "normal": "独舞之邀",
+    "skill": "孤心沙龙",
+    "burst": "万众狂欢",
+    "mechanism": "积累气氛值，按全队生命值变动提升伤害与水元素伤害加成"
+  },
+  "constellations": [
+    {"level": 2, "name": "女人皆善变，仿若水中萍。", "effect": "气氛值获取效率提升250%，溢出部分每点提升生命值上限0.35%，至多140%"},
+    {"level": 6, "name": "诸君听我颂，共举爱之杯！", "effect": "施放孤心沙龙获得万众瞩目10秒，普攻/重击/下落攻击转水伤并基于生命值上限增伤，短时驻场输出质变"}
+  ],
+  "signatureWeapon": "SPLENDOR_OF_TRANQUIL_WATERS",
+  "sourceNote": "本人依据游戏内角色资料整理，非商业学习用途"
+}</code></pre>
+<div class="callout warn"><strong>标准答案必须先核准</strong>上面命座名与 90 级面板已按游戏内文本核对（2 命「女人皆善变，仿若水中萍。」、6 命「诸君听我颂，共举爱之杯！」、防御 696）；手写入库与 Golden Set 的标准答案必须同源，否则评测是在量「自己写错的答案」。角色数值随版本调整时，以 <code>version_from/to</code> 标注生效区间。</div>
+<div class="callout ok"><strong>为什么这比爬虫值钱？</strong>手写 8～10 个角色 JSON 的过程，你会被迫想清楚：实体主键与版本区间怎么设计、别名与同义词怎么归一、天赋/命座/数值怎么分层、攻略文本与结构化事实怎么关联、冲突怎么仲裁。这些是<strong>数据建模能力</strong>，面试能讲 10 分钟；爬虫只能讲「我怎么处理反爬」，1 分钟就结束，还踩版权线。</div>
+<h3>4.3 攻略语料格式（Markdown + 版本区间元数据）</h3>
+<pre><code>---
+title: 芙宁娜 4.2 与 7.3 版本养成思路对比
+entityIds: [FURINA]
+versionFrom: "4.2"      # 知识从 4.2 起生效
+versionTo: null         # 知识失效版本；null = 至今有效（不是「文中提到的最高版本」）
+mentionsVersions: ["4.2", "7.3"]   # 文中提到的所有版本，专供跨版本对比题
+trustLevel: 0
+sourceNote: 本人整理，参考游戏内技能描述
+---
+# 养成思路
+芙宁娜的核心机制围绕「气氛值」与全队生命值波动展开……
+
+## 命座要点
+- 2 命显著加快气氛值积累并提升生命值上限，是性价比最高的节点。
+- 6 命为完整质变，改变循环节奏与治疗压力。
+
+## 常见误区
+与 4.2 初版相比，7.3 环境下的配队与圣遗物选择应结合当前队伍整体的生命值变动频率判断……</code></pre>
+<div class="callout danger"><strong><code>versionTo</code> 语义不要写反</strong><code>versionFrom</code> 是知识<strong>生效</strong>版本，<code>versionTo</code> 是知识<strong>失效</strong>版本（<code>null</code> 表示至今有效），<strong>不是「文中提到的最高版本」</strong>。上面这篇讲的是 7.3 当前状态、从 4.2 一直有效，所以写 <code>versionTo: null</code>；「提到过 4.2 和 7.3」只属于 <code>mentionsVersions</code>。若写成 <code>versionTo: "7.3"</code>，7.4 一上线区间上界 703 &lt; 704，这篇就被判过期，Q004 又会检索不到答案——问题只是从「等值过滤」搬到了「区间上界」。</div>
+<p>P0 只写 <strong>60～80 条</strong>，按「角色养成 / 武器适配 / 圣遗物 / 元素反应 / 配队 / 版本变更」六个主题各 10～15 条，每条 150～400 字，合计约 1.2～3 万字（写作 12～16 小时）。按标题层级语义分块，表格与数值块不拆散，约产出 150～200 个 chunk；50 道题每题都有明确的目标块，足够让 Recall@8 有意义。<strong>写作过程本身就在沉淀 Golden Set 的标准答案。</strong>剩余 200 多条攻略与 20～30 个角色 JSON 留到 P1——那时你已经用过几轮，知道哪些问题真会被问，写出来的质量更高。</p>
+</section>
+
+<section id="s5">
+<h2><span class="num">05</span>数据库设计与中文 BM25 修正</h2>
+<h3>5.1 致命技术点：为什么 <code>to_tsvector('simple', content)</code> 必须改</h3>
+<div class="callout danger"><strong>W3 会直接失败的地方</strong>PostgreSQL 的 <code>simple</code> 文本搜索配置不切中文词：它会把「芙宁娜的专武是什么」整句当成一个巨大 token。于是「芙宁娜」与「芙宁娜的专武」在 BM25 里<strong>完全匹配不上</strong>，精确术语召回形同虚设，RRF 退化成纯向量检索。装 zhparser 在 Windows 上又要编译扩展，是纯折磨。</div>
+<p><strong>解法（推荐，Windows 零编译）</strong>：在 Java 摄入侧与查询侧用 <code>com.huaban:jieba-analysis:1.0.2</code>（注意 groupId 是 <code>com.huaban</code>，不是 <code>com.huaban.analysis</code>）统一分词，<strong>只从配置的知识词典文件加载领域词</strong>，不硬编码 <code>DictUtil.addWord</code>（该类在 huaban 的 jieba-analysis 中不存在，W1 第一分钟就会编译失败）。词典覆盖角色名、武器名、技能名、元素反应名与别称；停用词表覆盖「什么」「多少」「怎么样」「是」「的」「吗」「呢」等疑问词与虚词。摄入侧把分词结果用空格拼接写入 <code>search_tokens</code>；查询侧直接把 token 作为 <code>text[]</code> 参数传给 SQL，由数据库聚合成 OR 语义 tsquery，<strong>完全不拼 tsquery 字符串</strong>（见 §7.1）。</p>
+<pre><code>// kb-app/src/main/resources/dict/genshin.dict（格式：词 词频 [词性]，Tab 或空格分隔；支持 # 注释行）
+// 芙宁娜	100000	n
+// 气氛值	100000	n
+// 万众狂欢	100000	n
+// 静水流涌之辉	100000	n
+
+@Component
+public class ChineseTokenizer {
+    private final JiebaSegmenter segmenter = new JiebaSegmenter();
+    private static final Set&lt;String&gt; STOP_WORDS = Set.of(
+        "什么","多少","怎么样","怎么","哪些","是","的","吗","呢","了","和","与","有");
+
+    // 唯一词典来源 = yml 的 app.kb.tokenizer.user-dict，不硬编码 addWord
+    public ChineseTokenizer(@Value("${app.kb.tokenizer.user-dict}") String userDictPath) {
+        WordDictionary.getInstance().loadUserDict(Paths.get(userDictPath));
+    }
+
+    // 不去重（无 distinct），保留词频与位置，ts_rank_cd 才能区分相关度
+    public List&lt;String&gt; tokenizeToTokens(String text) {
+        return segmenter.process(text, SegMode.SEARCH).stream()
+            .map(w -&gt; w.word.toLowerCase())
+            .filter(w -&gt; w.length() &gt; 1 &amp;&amp; !STOP_WORDS.contains(w))
+            .toList();
+    }
+    public String tokenize(String text) {
+        return String.join(" ", tokenizeToTokens(text)); // 写 search_tokens
+    }
+    // 查询侧直接传 List&lt;String&gt; 给 JDBC text[] 参数，不返回 tsquery 字符串
+}
+// 单测必须覆盖：
+// 1) tokenize("芙宁娜的专武") 与 tokenize("芙宁娜") 都含 "芙宁娜"
+// 2) tokenize("芙宁娜几命质变") 过滤掉停用词，且保留重复词频（无 distinct）
+// 3) tokenizeToTokens("芙宁娜的专武是什么") = ["芙宁娜","专武"]
+// 4) 含 & | ! ( ) : * 的 token 作为 text[] 参数传入后不破坏查询（见 §7.1）</code></pre>
+<div class="callout warn"><strong>查询侧为什么不拼 <code>to_tsquery</code> 字符串？</strong>① <code>plainto_tsquery</code> 对整串是 AND 语义（<code>'芙宁娜' &amp; '专武' &amp; '是' &amp; '什么'</code>），真实语料几乎不可能命中，BM25 一路返回空集；<code>websearch_to_tsquery</code> 对空格也偏 AND。② 自己拼 <code>to_tsquery('simple', :orQuery)</code> 时，tsquery 的单引号定界与 SQL 转义规则不同，词里含 <code>&amp; | ! ( ) : *</code> 会直接破坏表达式甚至改变语义。③ <strong>PostgreSQL 官方没有内置 <code>array_to_tsquery</code></strong>（只有 <code>array_to_tsvector</code>），不能照抄这个函数名。正确做法是 <code>unnest(:tokens::text[])</code> 逐词 <code>plainto_tsquery('simple', t)</code>（标点被当纯文本忽略），再用自定义 <code>kb_or_agg</code> 聚合成 OR tsquery（§5.2）——不拼串、不转义、天然免疫操作符注入。另因 <code>ts_rank_cd</code> 依赖词频与位置，<code>tokenize</code> 里<strong>不能</strong>加 <code>distinct()</code>，否则 tf 恒为 1，反复讲「命座」的攻略排不到前面。</div>
+<p><strong>备选方案</strong>：<code>pg_bigm</code>（2-gram 索引，需编译扩展且索引体积大）。本期不上，仅作记录。</p>
+<h3>5.2 核心 DDL（PostgreSQL 17～19 + pgvector 1.0）</h3>
+<pre><code>CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- 查询侧 token 数组 → OR 语义 tsquery：不拼串、不转义、免疫 & | ! ( ) : * 注入
+-- 初始值用 NULL（不设 INITCOND），避免 ''::tsquery 触发 "text-search query doesn't contain lexemes"
+CREATE FUNCTION kb_tsquery_or(tsquery, tsquery) RETURNS tsquery
+  LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT CASE WHEN $1 IS NULL THEN $2
+                WHEN $2 IS NULL THEN $1
+                ELSE $1 || $2 END
+  $$;
+CREATE AGGREGATE kb_or_agg(tsquery) (
+  SFUNC = kb_tsquery_or, STYPE = tsquery
+);
+
+CREATE TABLE game_entity (
+    id              BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    tenant_id       VARCHAR(32) NOT NULL DEFAULT 'default',
+    entity_type     VARCHAR(24) NOT NULL CHECK (entity_type IN
+                    ('CHARACTER','WEAPON','ARTIFACT','REGION','ELEMENT','QUEST','EVENT')),
+    code            VARCHAR(64) NOT NULL,
+    name            VARCHAR(128) NOT NULL,
+    aliases         TEXT[] NOT NULL DEFAULT '{}',
+    version_from    VARCHAR(16) NOT NULL,
+    version_to      VARCHAR(16),
+    attributes      JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at      TIMESTAMPTZ,
+    UNIQUE (tenant_id, entity_type, code, version_from)
+);
+CREATE INDEX idx_entity_name_trgm ON game_entity USING gin (name gin_trgm_ops);
+CREATE INDEX idx_entity_aliases   ON game_entity USING gin (aliases);
+CREATE INDEX idx_entity_type_ver  ON game_entity (entity_type, version_from, version_to)
+                                   WHERE deleted_at IS NULL;
+
+CREATE TABLE entity_relation (
+    id           BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    from_id      BIGINT NOT NULL REFERENCES game_entity(id),
+    to_id        BIGINT NOT NULL REFERENCES game_entity(id),
+    rel_type     VARCHAR(32) NOT NULL,
+    weight       NUMERIC(4,3) NOT NULL DEFAULT 1.000,
+    version_from VARCHAR(16) NOT NULL,
+    version_to   VARCHAR(16),
+    UNIQUE (from_id, to_id, rel_type, version_from)
+);
+
+-- 知识条目：唯一键落在 (tenant_id, source_file)，content_hash 仅作脏检查
+CREATE TABLE knowledge_entry (
+    id              BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    tenant_id       VARCHAR(32) NOT NULL DEFAULT 'default',
+    source_type     VARCHAR(24) NOT NULL,
+    source_file     TEXT NOT NULL,
+    source_title    VARCHAR(255) NOT NULL,
+    trust_level     SMALLINT NOT NULL DEFAULT 0 CHECK (trust_level BETWEEN 0 AND 3),
+    -- 不设单值 game_version：版本语义已由 chunk 的区间与 mentions_versions 承载
+    content_hash    CHAR(64) NOT NULL,
+    ingest_batch_id VARCHAR(64) NOT NULL,
+    status          VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (tenant_id, source_file)
+);
+
+-- 知识块：版本区间 + mentions_versions + ingest_batch_id 一次到位
+CREATE TABLE knowledge_chunk (
+    id                BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    entry_id          BIGINT NOT NULL REFERENCES knowledge_entry(id) ON DELETE CASCADE,
+    entity_ids        BIGINT[] NOT NULL DEFAULT '{}',
+    chunk_index       INT NOT NULL,
+    heading_path      TEXT,
+    content           TEXT NOT NULL,
+    search_tokens     TEXT NOT NULL,
+    token_count       INT NOT NULL,
+    embedding         vector(1024) NOT NULL,
+    content_tsv       tsvector GENERATED ALWAYS AS (to_tsvector('simple', search_tokens)) STORED,
+    version_from      VARCHAR(16) NOT NULL,
+    version_to        VARCHAR(16),           -- 知识失效版本；NULL = 至今有效（不是最高提及版本）
+    version_from_num  INT NOT NULL,          -- VersionCodec.toNum()：major*100+minor，4.0->400, 7.3->703
+    version_to_num    INT,                   -- 同上换算；NULL = 至今有效
+    -- 区间右开：上界取 version_to_num+1，NULL 表示无上界；@> :q 即区间重叠
+    version_range     INT4RANGE GENERATED ALWAYS AS (
+                        int4range(version_from_num,
+                                  CASE WHEN version_to_num IS NULL THEN NULL
+                                       ELSE version_to_num + 1 END,
+                                  '[)')) STORED,
+    mentions_versions TEXT[] NOT NULL DEFAULT '{}',  -- 服务跨版本对比题
+    trust_level       SMALLINT NOT NULL DEFAULT 0,
+    ingest_batch_id   VARCHAR(64) NOT NULL,  -- P1 蓝绿索引切换/回滚
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_chunk_hnsw      ON knowledge_chunk USING hnsw (embedding vector_cosine_ops)
+                                  WITH (m = 16, ef_construction = 64);
+CREATE INDEX idx_chunk_tsv       ON knowledge_chunk USING gin (content_tsv);
+CREATE INDEX idx_chunk_entities  ON knowledge_chunk USING gin (entity_ids);
+CREATE INDEX idx_chunk_ver_gist  ON knowledge_chunk USING gist (version_range);
+CREATE INDEX idx_chunk_trust     ON knowledge_chunk (trust_level);
+CREATE INDEX idx_chunk_mentions  ON knowledge_chunk USING gin (mentions_versions);
+CREATE INDEX idx_chunk_batch     ON knowledge_chunk (ingest_batch_id);
+
+CREATE TABLE chat_session (
+    id           UUID PRIMARY KEY,
+    tenant_id    VARCHAR(32) NOT NULL DEFAULT 'default',
+    user_id      VARCHAR(64) NOT NULL,
+    title        VARCHAR(200),
+    game_version VARCHAR(16),
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE chat_event (
+    id          BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    session_id  UUID NOT NULL REFERENCES chat_session(id) ON DELETE CASCADE,
+    seq         BIGINT NOT NULL,
+    role        VARCHAR(16) NOT NULL,
+    payload     JSONB NOT NULL,
+    citations   JSONB NOT NULL DEFAULT '[]'::jsonb,
+    trace_id    VARCHAR(64),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (session_id, seq)
+);
+
+CREATE TABLE ingest_job (
+    id          VARCHAR(64) PRIMARY KEY,
+    source_code VARCHAR(64) NOT NULL,
+    status      VARCHAR(20) NOT NULL,
+    docs_total  INT NOT NULL DEFAULT 0,
+    docs_failed INT NOT NULL DEFAULT 0,
+    started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    finished_at TIMESTAMPTZ,
+    error_msg   TEXT
+);</code></pre>
+<div class="callout warn"><strong>索引设计说明</strong><code>BIGINT[]</code> 上的 B-tree 对 <code>entity_ids &amp;&amp; ARRAY[...]</code> / <code>@&gt;</code> 包含判断完全无效，所以 <code>entity_ids</code> 与 <code>mentions_versions</code> 都用 GIN。版本重叠查询 <code>version_from_num &lt;= :q AND (version_to_num IS NULL OR version_to_num &gt;= :q)</code> 是双列 range，B-tree 复合索引只有第一列能用于索引扫描，因此改为生成列 <code>version_range INT4RANGE</code> + <code>GiST</code>（<code>version_range @&gt; :q</code>），<code>trust_level</code> 另建单列 B-tree。</div>
+<div class="callout danger"><strong>版本号只留一个换算入口（watch item）</strong>全项目只允许 <code>VersionCodec.toNum(String)</code> 一处实现 <code>major * 100 + minor</code>，JSON 加载器、SQL 参数与单测全部调用它：<code>7.3 → 703</code>（不是 730）、<code>4.0 → 400</code>、<code>10.0 → 1000</code>。单测必断言 <code>toNum("10.0") = 1000 &gt; toNum("7.3") = 703</code>，验证字典序坑确实被数值序解决；这类错误不报错、只让区间过滤全空，是最费时间的 bug。</div>
+<pre><code>public final class VersionCodec {
+    private VersionCodec() {}
+    public static int toNum(String version) {
+        if (version == null) throw new IllegalArgumentException("bad version: null");
+        String[] p = version.trim().split("\\.");
+        if (p.length != 2) throw new IllegalArgumentException("bad version: " + version);
+        try {
+            return Integer.parseInt(p[0]) * 100 + Integer.parseInt(p[1]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("bad version: " + version, e);
+        }
+    }
+}
+// 单测：
+// assertEquals(703, toNum("7.3"));
+// assertTrue(toNum("10.0") &gt; toNum("7.3")); // 1000 &gt; 703，字典序坑已解
+// assertThrows(IllegalArgumentException.class, () -&gt; toNum("7"));     // 缺 minor
+// assertThrows(IllegalArgumentException.class, () -&gt; toNum(""));      // 空串
+// assertThrows(IllegalArgumentException.class, () -&gt; toNum("v7.3"));  // 带前缀
+// assertThrows(IllegalArgumentException.class, () -&gt; toNum("7.3.1")); // 三段显式拒绝，不静默取前两段</code></pre>
+<h3>5.3 容量与延迟目标（P0 规模）</h3>
+<p>P0 约 150～200 个 chunk，向量不足 1 MB。这个规模下性能不是瓶颈，<strong>检索质量与数据建模才是</strong>；容量规划与 HNSW 参数调优留到 P1/P2。镜像务必钉 <code>pgvector/pgvector:1.0.0-pg19</code> 并确认 <code>SELECT extversion FROM pg_extension WHERE extname = 'vector';</code> 返回 <code>1.0.0</code>（见 §7.3）。</p>
+</section>
+
+<section id="s6">
+<h2><span class="num">06</span>XXL-JOB + RabbitMQ 增量管线（kb-ingest · P1 启用）</h2>
+<div class="callout warn"><strong>P0 不走这条链路</strong>150～200 个 chunk 在 <code>kb-app</code> 内同步替换入库只需几十秒，入口是 <code>POST /api/v1/admin/ingest</code> → <code>IndexingService.replaceBySourceFile()</code>（§9.1），避免 P0 为摄入多起三个容器。本节全部内容在 <strong>P1 语料扩到 300～500 条、需要分片并行 embedding 时</strong>启用，届时 <code>kb-ingest</code> 复用 <code>kb-app</code> 里的同一个 <code>IndexingService</code>。</div>
+<h3>6.1 调度与分片链路（存量栈教科书场景）</h3>
+<pre><code>XXL-JOB（定时 "0 0 3 * * ?" / 手动触发）
+   │  传入执行参数：{"mode":"INCREMENTAL","version":"7.3"}
+   ▼
+kb-ingest 执行器：扫描 data/ 下 JSON 与 Markdown 的 content_hash
+   │  与 knowledge_entry.source_file + content_hash 比对，仅对新增/变更文件生成任务
+   ▼
+RabbitMQ Exchange (topic: kb.ingest)
+   ├─ routing key: kb.ingest.CHARACTER.FURINA   （按实体分片）
+   ├─ routing key: kb.ingest.GUIDE.&lt;hash&gt;       （按文档分片）
+   └─ 消息体：{taskId, sourceFile, contentHash, entityCode, batchId}
+   ▼
+多个 worker 并行消费：解析 → 中文分词 → 语义分块 → Embedding → 按 source_file 替换写 PG
+   ├─ 成功：channel.basicAck(tag, false)
+   ├─ 失败：消费端内重试 3 次（指数退避，限流保护模型配额）
+   └─ 3 次仍失败：channel.basicNack(tag, false, false) → 死信交换机 → kb.ingest.dlq
+   ▼
+质量门禁（chunk 数、零向量、引用完整率）→ 记录 ingest_job 状态与批次</code></pre>
+<h3>6.2 增量 = 替换，不是「只增不删」</h3>
+<p>早期版本用 <code>UNIQUE(tenant_id, source_file, content_hash)</code> + <code>alreadyIndexed(contentHash)</code> 会导致内容一改就插入新行、旧行永不删除，几个版本后新旧两版同时被召回。<strong>v3.0 修正</strong>：唯一键落在 <code>(tenant_id, source_file)</code>，<code>content_hash</code> 只做脏检查：</p>
+<ul>
+<li><code>hash</code> 相同 → 无变更，直接 ack 跳过，不重复调用 Embedding（消费幂等）。</li>
+<li><code>hash</code> 不同 → 同一事务内：<code>DELETE FROM knowledge_entry WHERE tenant_id=? AND source_file=?</code>（靠已建好的 <code>ON DELETE CASCADE</code> 自动删除旧 chunk）→ 插入新 <code>knowledge_entry</code> 与新 <code>knowledge_chunk</code>。</li>
+<li>重复投递同一消息时，第二次查到 hash 已一致 → 直接 ack，天然幂等；也可用 <code>INSERT ... ON CONFLICT (tenant_id, source_file) DO UPDATE ... RETURNING id</code> 再按 <code>entry_id</code> 删旧 chunk 后插新 chunk。</li>
+</ul>
+<h3>6.3 队列声明与手动确认（P1 启用，必须与 yml 配套）</h3>
+<pre><code>@Configuration
+public class IngestMqConfig {
+    @Bean DirectExchange ingestExchange() { return new DirectExchange("kb.ingest"); }
+    @Bean DirectExchange dlxExchange()    { return new DirectExchange("kb.ingest.dlx"); }
+    @Bean Queue workQueue() {
+        return QueueBuilder.durable("kb.ingest.work")
+            .deadLetterExchange("kb.ingest.dlx")
+            .deadLetterRoutingKey("kb.ingest.dlq").build();
+    }
+    @Bean Queue dlq() { return QueueBuilder.durable("kb.ingest.dlq").build(); }
+    @Bean Binding workBinding() {
+        return BindingBuilder.bind(workQueue()).to(ingestExchange()).with("kb.ingest.work");
+    }
+    @Bean Binding dlqBinding() {
+        return BindingBuilder.bind(dlq()).to(dlxExchange()).with("kb.ingest.dlq");
+    }
+}
+
+@Component
+public class IncrementalIngestJob {
+    @XxlJob("kbIncrementalIngest")
+    public void execute(String param) {
+        // 1. 扫描 data/，按 source_file + content_hash 与 knowledge_entry 比对出变更集
+        // 2. 写 ingest_job(PENDING)，生成 batchId
+        // 3. 逐条发 RabbitMQ 消息，routingKey = "kb.ingest.work"，消息带 batchId
+    }
+}
+
+@RabbitListener(queues = "kb.ingest.work")
+public void onTask(IngestTaskMessage msg, Channel channel,
+                   @Header(AmqpHeaders.DELIVERY_TAG) long tag) throws IOException {
+    try {
+        withRetry(3, () -&gt; indexingService.replaceBySourceFile(msg)); // 内部指数退避重试
+        channel.basicAck(tag, false);                                 // 成功必须 ack
+    } catch (Exception e) {
+        log.error("ingest failed, sending to DLQ: {}", msg.sourceFile(), e);
+        channel.basicNack(tag, false, false);                         // 不 requeue，进 DLQ
+    }
+}
+
+@RabbitListener(queues = "kb.ingest.dlq")
+public void onDeadLetter(IngestTaskMessage msg, Channel channel,
+                         @Header(AmqpHeaders.DELIVERY_TAG) long tag) throws IOException {
+    log.warn("dead letter: {}", msg.sourceFile());
+    channel.basicAck(tag, false);   // DLQ 消费端同样要 ack，否则 DLQ 也会停摆
+    // 记录告警，支持管理接口手动重放
+}</code></pre>
+<div class="callout danger"><strong>为什么必须显式 ack？</strong>§16.1 配的是 <code>acknowledge-mode: manual</code>，如果消费者没有 <code>basicAck</code>，消息永远 unacked；<code>prefetch: 4</code> 吃完四个之后整条队列停摆，连接断开还会反复重投成毒消息循环，DLQ 也就永远收不到消息。注意 <code>kb.ingest.dlq</code> 消费端同样需要 ack。</div>
+</section>
+
+<section id="s7">
+<h2><span class="num">07</span>混合检索与版本区间</h2>
+<h3>7.1 检索链路（JdbcTemplate 原生 SQL，不套 VectorStore）</h3>
+<pre><code>用户问题 → QueryRewriter（指代消解 + 别名归一，:q 取请求 version 或 yml 默认）
+        → ChineseTokenizer.tokenizeToTokens(query)  ← 与摄入侧同一分词器，返回 List&lt;String&gt;
+        → 确定性生成版本整数 :q = VersionCodec.toNum(...) 与实体过滤条件
+        → 并行执行两条裸 LIMIT SQL（Hikari 已开启 hnsw.iterative_scan = relaxed_order）：
+             ├─ 向量路：SELECT id ... ORDER BY embedding &lt;=&gt; :queryVector LIMIT 20
+             └─ BM25 路：SELECT id ... ORDER BY ts_rank_cd(...) DESC LIMIT 20
+        → Java 侧按返回列表下标做 RRF 融合（k=60）：score = Σ 1/(60 + index + 1)，未命中贡献 0
+        → 按融合后的 id 列表批量取正文/版本元数据 → Cross-Encoder Rerank（Top-8）
+        → CitationAssembler：生成 [1][2] 引用编号与来源标题</code></pre>
+<pre><code>-- 1) 向量路：裸 LIMIT 20，LIMIT 可下推到 HNSW 索引扫描，iterative_scan 才有终止条件
+SELECT id
+FROM knowledge_chunk
+WHERE version_range @&gt; :q
+ORDER BY embedding &lt;=&gt; :queryVector
+LIMIT 20;
+
+-- 2) BM25 路：不拼 tsquery 串；数组逐词 plainto_tsquery + 自定义 kb_or_agg（§5.2）
+--    :tokens 必须这样传：conn.createArrayOf("text", tokens.toArray(new String[0]))
+--    PgJDBC 对 setObject(idx, String[]) 会抛 Can't infer the SQL type，不会自动推断 text[]
+WITH q AS (
+  SELECT kb_or_agg(plainto_tsquery('simple', t)) AS tsq
+  FROM unnest(:tokens::text[]) AS t
+  WHERE t &lt;&gt; ''
+)
+SELECT c.id
+FROM knowledge_chunk c CROSS JOIN q
+WHERE c.content_tsv @@ q.tsq
+  AND c.version_range @&gt; :q
+ORDER BY ts_rank_cd(c.content_tsv, q.tsq) DESC
+LIMIT 20;</code></pre>
+<pre><code>// Java 侧 RRF 融合：名次就是返回顺序，rank = 下标(index) + 1，零 ROW_NUMBER
+static void addRrf(Map&lt;Long, Double&gt; acc, List&lt;Long&gt; ids, int k) {
+    for (int i = 0; i &lt; ids.size(); i++) {
+        acc.merge(ids.get(i), 1.0 / (k + i + 1), Double::sum); // 未命中路自然贡献 0
+    }
+}
+Map&lt;Long, Double&gt; score = new HashMap&lt;&gt;();
+addRrf(score, vectorIds, 60);
+addRrf(score, bm25Ids, 60);
+List&lt;Long&gt; topIds = score.entrySet().stream()
+    .sorted(Map.Entry.&lt;Long, Double&gt;comparingByValue().reversed())
+    .map(Map.Entry::getKey).limit(20).toList();
+// 再按 topIds 批量取正文与版本元数据，保持这个顺序送 Rerank</code></pre>
+<div class="callout danger"><strong>为什么删掉 <code>ROW_NUMBER()</code>？</strong>迭代扫描的语义是「一直扫，直到凑够 <code>LIMIT</code> 指定的行数」。一旦把 <code>ROW_NUMBER() OVER (ORDER BY ...)</code> 套在排序上，执行计划变成 <code>Limit → WindowAgg → Sort → Scan</code>：窗口函数必须对过滤后的<strong>全部行</strong>排序编号，<code>Limit</code> 无法下推到索引扫描，HNSW 只能扫完候选，§7.3 两轮才修好的 <code>iterative_scan</code> 就此失去提前终止条件。改成两条裸 <code>LIMIT 20</code> 后计划变为 <code>Limit → Index Scan using idx_chunk_hnsw</code>，RRF 又只需要名次——名次就是数组下标，在 Java 里 <code>1/(60 + index + 1)</code> 即可，更好写单测。§12 的 SQL 契约单测用 <code>EXPLAIN ANALYZE</code> 对比这两种计划。</div>
+<div class="callout warn"><strong>RRF 未命中必须贡献 0</strong>早期写法 <code>1.0 / (60 + COALESCE(v.vrank, 60))</code> 给「未召回」白送 <code>1/120</code>，会把单路命中系统性抬高、压缩双路都命中的排序优势。<code>addRrf</code> 只对实际返回的 id 累加，未命中路自然贡献 0，双路命中天然高于任一路单命中。</div>
+<div class="callout warn"><strong>为什么不启用 Spring AI 的 <code>VectorStore</code> 抽象？</strong><code>PgVectorStore</code> 默认写 <code>vector_store</code> 表 / 1536 维 / <code>content</code> + <code>metadata</code> 列，和 Flyway 建的 <code>knowledge_chunk(1024)</code>、<code>search_tokens</code>、<code>mentions_versions</code> 不是同一张表。混合检索与 RRF 反正要自己写 SQL，直接走 <code>JdbcTemplate</code> 操作同一张表最干净，yml 里也<strong>不配置</strong> <code>spring.ai.vectorstore.*</code>。若未来确实要用 <code>PgVectorStore</code>，属性名是 <code>spring.ai.vectorstore.pgvector</code>（<code>vectorstore</code> 一个词），且 builder 必须显式指定 <code>.dimensions(1024)</code>、<code>.vectorTableName("knowledge_chunk")</code>、<code>.initializeSchema(false)</code>，否则必然对不上。</div>
+<h3>7.2 版本区间语义（解决与 Q004 的自相矛盾）</h3>
+<p>v2.0 用 <code>game_version = '7.3'</code> 等值过滤，导致 Golden Set 的 <strong>Q004「4.0 和 7.3 的扩散反应有什么不同」永远检索不到正确文档</strong>。v3.0 改为区间语义，v4.0 进一步把三个字段的边界钉死：</p>
+<table>
+<thead><tr><th>字段</th><th>精确语义</th><th>示例（§4.3 对比攻略）</th></tr></thead>
+<tbody>
+<tr><td><code>version_from</code> / <code>version_from_num</code></td><td>知识<strong>生效</strong>版本</td><td><code>"4.2"</code> / <code>402</code></td></tr>
+<tr><td><code>version_to</code> / <code>version_to_num</code></td><td>知识<strong>失效</strong>版本；<code>NULL</code> = 至今有效。<strong>不是「文中提到的最高版本」</strong></td><td><code>null</code>（不是 <code>"7.3"</code>！）</td></tr>
+<tr><td><code>mentions_versions</code></td><td>正文中提到的所有版本，专供跨版本对比题</td><td><code>["4.2", "7.3"]</code></td></tr>
+</tbody>
+</table>
+<p>为什么必须区分 <code>version_to</code> 与 <code>mentions_versions</code>？若把「7.3」写进 <code>version_to</code>，则 <code>version_to_num = 703</code>；7.4 上线后 <code>:q = 704</code>，区间上界 703 &lt; 704，这篇讲 7.3 当前状态的攻略会被判为过期，Q004 又检索不到答案——<strong>只是把 v2.0 的等值过滤错误搬到了区间上界</strong>。写成 <code>version_to = null</code> 后，7.4 及以后它依然有效，直到真有版本改动使其失效。</p>
+<table>
+<thead><tr><th>问题类型</th><th>过滤条件</th><th>对应评测题</th></tr></thead>
+<tbody>
+<tr><td>当前版本单点查询</td><td><code>version_range @&gt; :q</code>（<code>:q = 703</code>，底层 <code>int4range</code> GiST 重叠）</td><td>Q001 / Q002 / Q003</td></tr>
+<tr><td>跨版本对比</td><td><code>mentions_versions @&gt; ARRAY['4.0','7.3']::text[]</code>（由确定性代码从问题中抽取两个版本号）</td><td>Q004</td></tr>
+<tr><td>历史版本查询</td><td>区间重叠 + <code>:q = 400</code>，回答显式标注历史版本</td><td>P1 扩展题</td></tr>
+</tbody>
+</table>
+<p>版本号统一经 <code>VersionCodec.toNum()</code> 换算为整数（<code>major * 100 + minor</code>：<code>7.3 → 703</code>、<code>10.0 → 1000</code>），避免字符串字典序把 <code>"10.0"</code> 排在 <code>"7.3"</code> 前面。<strong>「为什么不用单值元数据」本身就是很好的面试点</strong>：游戏版本是时间区间而非离散标签，且攻略天然跨版本。</p>
+<h3>7.3 pgvector 过滤召回的静默丢失（C1）</h3>
+<div class="callout danger"><strong>不报错，只是悄悄给你太少证据</strong>HNSW 先取 <code>ef_search</code>（默认 40）个近邻，再套 <code>WHERE</code> 过滤。过滤命中率低时，返回行数远少于 Top-K 甚至为 0（pgvector 官方 README 的 Troubleshooting 与 Upgrade Notes 1.0 均有明确说明）；下游拿着残缺证据照样作答，W3 的 Recall@8 会被悄悄拉低。0.8.x 默认不做迭代扫描。</div>
+<div class="callout danger"><strong><code>SET LOCAL</code> 在 JdbcTemplate 默认配置下是空操作</strong><code>SET LOCAL</code> 只在<strong>显式事务块内</strong>有效；autocommit 下 PostgreSQL 只发一条 <code>WARNING: SET LOCAL can only be used in transaction blocks</code> 然后忽略。JdbcTemplate 每条语句各自提交，所以「查询前执行 SET LOCAL」看起来开了迭代扫描，其实一条都没生效，C1 原样保留。</div>
+<ul>
+<li><strong>钉版本</strong>：Docker 镜像 <code>pgvector/pgvector:1.0.0-pg19</code>（当前最高 PostgreSQL 19 + 最高 pgvector 1.0.0；<strong>标签格式是 <code>&lt;pgvector 版本&gt;-pg&lt;PG 主版本&gt;</code>，不是 <code>pg19-1.0.0</code></strong>，后者远端不存在；如 PG19 与本地 JDBC/Flyway 有兼容问题，降级 <code>1.0.0-pg18</code> 或 <code>1.0.0-pg17</code>）。pgvector <strong>1.0.0（2026-12-08）</strong> 起 HNSW 迭代扫描默认开启（<code>strict_order</code>）；确认 <code>SELECT extversion FROM pg_extension WHERE extname = 'vector';</code> 返回 <code>1.0.0</code>。</li>
+<li><strong>主修法（连接池级，推荐）</strong>：yml 配 <code>spring.datasource.hikari.connection-init-sql: SET hnsw.iterative_scan = relaxed_order</code>（见 §16.1），连接池初始化时对每条连接生效，不依赖事务边界；下游有 Rerank，优先召回率而非严格距离序。扫描上限由 <code>hnsw.max_scan_tuples</code>（默认 20000）控制，通过 <code>ALTER DATABASE ... SET hnsw.max_scan_tuples = 40000;</code> 按延迟实测调整。</li>
+<li><strong>备选（方法级）</strong>：若确实要用 <code>SET LOCAL</code> 做单次覆盖，<strong>必须把整个检索方法包进 <code>@Transactional</code></strong>，让 <code>SET LOCAL</code> 有事务可依附；否则不要写这行 SQL。</li>
+<li><strong>配套过滤列索引、裸 LIMIT 与验证</strong>：§5.2 已建 <code>idx_chunk_ver_gist</code>（<code>int4range</code> GiST）；检索 SQL 保持裸 <code>LIMIT 20</code>，不套 <code>ROW_NUMBER()</code>（§7.1）。Testcontainers 单测里先断言 <code>SHOW hnsw.iterative_scan</code> 返回 <code>relaxed_order</code>，再断言过滤查询返回行数填满 Top-K，并用 <code>EXPLAIN ANALYZE</code> 确认计划中出现 <code>Limit → Index Scan</code>，避免配置静默失效。</li>
+</ul>
+<h3>7.4 拒答阈值</h3>
+<p>不拍脑袋设 0.35：W1 写好 50 条题（含 7 条越界题）后，用 Golden Set 跑出分数分布再定 Rerank 阈值。模型不可用时降级返回检索片段 + 来源标题，保证服务不 500。</p>
+</section>
+
+<section id="s8">
+<h2><span class="num">08</span>Agent 编排与工具集</h2>
+<h3>8.1 P0 工具集（少而精，全部可单测）</h3>
+<table>
+<thead><tr><th>工具</th><th>输入</th><th>实现</th><th>对应演示问题</th></tr></thead>
+<tbody>
+<tr><td><code>entity_lookup</code></td><td>name/alias, version</td><td>确定性 SQL</td><td>「芙宁娜什么元素」</td></tr>
+<tr><td><code>build_calculator</code></td><td>characterCode, weaponCode, level, version</td><td>纯 Java 计算</td><td>「90 级芙宁娜带专武基础面板」</td></tr>
+<tr><td><code>kb_hybrid_search</code></td><td>query, version, topK</td><td>混合检索</td><td>「芙宁娜几命质变」</td></tr>
+</tbody>
+</table>
+<p>P1 再加 <code>team_recommender</code>、<code>farming_planner</code>、<code>version_timeline</code>；MCP Server 暴露与 <code>enka_player_lookup</code> 一律延后。</p>
+<h3>8.2 Agent 分层与接口隔离</h3>
+<p><strong>P0（W1–W4）</strong>：单 <code>ChatClient</code> + <code>@Tool</code> + <code>Session API</code>，零孵化风险。定义 <code>AgentPort</code> 接口隔离业务与框架：</p>
+<pre><code>public interface AgentPort {
+    Answer answer(Question q);
+    void stream(Question q, Consumer&lt;String&gt; onDelta, Consumer&lt;Citation&gt; onCitation);
+}
+
+@Component
+public class ChatClientAgentAdapter implements AgentPort {
+    private final ChatClient chatClient;
+    // P0：ChatClient + @Tool + 结构化输出 + 输出护栏
+    // P1：可替换为 ModelGraphAgentAdapter，上层 Controller 与测试零改动
+}</code></pre>
+<p><strong>P1（W5+，按需）</strong>：引入 Spring AI Agent 0.8.1 的 <code>ModelGraphAgent</code> 做类型安全图编排、Checkpoint 续跑与 HITL。0.8.x 为孵化期（计划 2027-05 并入 Spring AI 3.0），有 <code>AgentPort</code> 兜底即可随时试错或回退。</p>
+<h3>8.3 P0 必备护栏（只保留最关键的 4 条）</h3>
+<ul>
+<li><strong>预算</strong>：max tool calls = 4、max tokens = 4k、总超时 15s、单工具超时 2s。</li>
+<li><strong>输入</strong>：超长截断、通行证/手机号脱敏、Prompt Injection 关键词初筛。</li>
+<li><strong>输出</strong>：引用有效性（编号必须对应真实证据）、精确数值与工具结果一致性、低置信拒答。</li>
+<li><strong>熔断降级</strong>：Resilience4j 包裹模型调用，熔断后返回检索片段 + 来源。</li>
+</ul>
+<p class="small">工具输入/输出 Guardrails、Checkpoint、HITL、A2A 均属 P1/P2，不在 4 周 P0 范围内。</p>
+</section>
+
+<section id="s9">
+<h2><span class="num">09</span>API 与单页前端 Demo（W4 必须能演示）</h2>
+<h3>9.1 P0 最小端点（kb-app 监听 8081）</h3>
+<table>
+<thead><tr><th>方法 &amp; 路径</th><th>说明</th><th>约束</th></tr></thead>
+<tbody>
+<tr><td><code>POST /api/v1/chat/stream</code></td><td>SSE 流式问答，推送 <code>meta</code> / <code>delta</code> / <code>citation</code> / <code>done</code>；请求体 <code>{"question":"...","version":"4.0"}</code>，<strong><code>version</code> 可选</strong>，缺省取 <code>app.kb.current-game-version</code>（7.3），由 <code>VersionCodec.toNum()</code> 转成 <code>:q</code></td><td><code>produces = "text/event-stream;charset=UTF-8"</code>（必须显式声明 UTF-8，否则中文 SSE 乱码），限流 30 req/min；<code>version</code> 非法直接 400，评测批跑靠它覆盖历史版本，不改配置重启</td></tr>
+<tr><td><code>GET /api/v1/entities?q=</code></td><td>实体查询（别名归一）</td><td>用于 W2 数值验证</td></tr>
+<tr><td><code>POST /api/v1/tools/build-calculation</code></td><td>确定性养成计算</td><td>无 LLM 成本</td></tr>
+<tr><td><code>POST /api/v1/admin/ingest</code></td><td><strong>P0 同步入库入口</strong>：<code>kb-app</code> 直接调用 <code>IndexingService.replaceBySourceFile()</code> 扫描 <code>data/</code>，按 <code>source_file</code> 逐文件替换写入 PG（150～200 chunk 几十秒）；P1 改为投递 XXL-JOB / MQ 分片任务</td><td>本地/内网开放，需幂等与批次日志</td></tr>
+</tbody>
+</table>
+<h3>9.2 SSE 事件协议</h3>
+<pre><code>event: meta
+data: {"traceId":"...","sessionId":"...","gameVersion":"7.3"}
+
+event: delta
+data: {"text":"芙宁娜的 2 命是性价比最高的节点..."}
+
+event: citation
+data: {"id":1,"title":"芙宁娜养成思路","version":"7.3"}
+
+event: done
+data: {"answerId":"...","citations":[1],"latencyMs":980}</code></pre>
+<p><code>meta.gameVersion</code> 返回本次请求实际生效的版本（来自请求体 <code>version</code> 或 yml 默认值），评测脚本可据此核对版本一致性。</p>
+<h3>9.3 单页 HTML + 正确的 SSE 客户端（W4 交付物）</h3>
+<p><code>kb-app/src/main/resources/static/index.html</code>，零构建、零框架，Spring Boot(8081) 直接托管；W4 部署到云 ECS 后就是一个能发给朋友的公网链接。W4 的交付物就是这个页面，下面这段必须写对，不要图省事用「收到就清空 buffer」的简写版。</p>
+<pre><code>&lt;input id="q" placeholder="问问芙宁娜几命质变"&gt;&lt;button onclick="ask()"&gt;发送&lt;/button&gt;
+&lt;div id="out"&gt;&lt;/div&gt;&lt;div id="cites"&gt;&lt;/div&gt;
+&lt;script&gt;
+async function ask() {
+  const out = document.getElementById('out'), cites = document.getElementById('cites');
+  out.textContent = ''; cites.textContent = '';
+  try {
+    const res = await fetch('/api/v1/chat/stream', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: document.getElementById('q').value})
+    });
+    if (!res.ok) { out.textContent = '请求失败：HTTP ' + res.status; return; }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    const handle = block =&gt; {
+      const lines = block.split('\n');
+      const ev = lines.find(l =&gt; l.startsWith('event: '))?.slice(7);
+      const data = lines.find(l =&gt; l.startsWith('data: '))?.slice(6);
+      if (!ev || !data) return;
+      const p = JSON.parse(data);
+      if (ev === 'delta')    out.textContent += p.text;
+      if (ev === 'citation') cites.textContent += '[' + p.id + '] ' + p.title + ' ';
+      if (ev === 'meta')     console.debug('traceId', p.traceId);
+      if (ev === 'done')     console.debug('done', p.latencyMs + 'ms');
+    };
+    while (true) {
+      const {done, value} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const parts = buf.split('\n\n');
+      buf = parts.pop();      // 关键：保留最后一个不完整块，绝不丢跨包的半个事件
+      parts.forEach(handle);
+    }
+    buf += dec.decode();      // flush 解码器尾部
+    if (buf.trim()) handle(buf.trim());
+  } catch (e) {
+    out.textContent += '\n[连接异常：' + e.message + ']';
+  }
+}
+&lt;/script&gt;</code></pre>
+<div class="callout warn"><strong>四个都不能省</strong>① <code>buf = parts.pop()</code> 留尾块：网络分片几乎必然把一个 <code>event:</code> 块切成两半，直接 <code>buf = ''</code> 会永久丢失半个事件，表现为「答案偶尔少几个字」；② 同时处理 <code>meta / delta / citation / done</code>，只认 <code>delta</code> 会让引用永远不显示；③ <code>if (!res.ok)</code> 判断，后端 500 时 <code>res.body</code> 直接炸；④ <code>try/catch</code> 兜住断网与 JSON 解析异常。</div>
+<div class="callout ok"><strong>演示优先级</strong>「打开链接就能问」&gt;「部署了 K8s」。这一页 HTML 在面试和交友场景中的收益，远高于 HPA 与多副本，而且零构建、零框架，只有几十行代码。</div>
+</section>
+
+<section id="s10">
+<h2><span class="num">10</span>安全与合规防护（P0 够用版）</h2>
+<table>
+<thead><tr><th>层面</th><th>措施</th></tr></thead>
+<tbody>
+<tr><td>访问控制</td><td>本地 Demo 内网开放；上云后 Spring Security + 简单登录或 JWT，管理端点独立角色；所有查询带 <code>tenant_id</code></td></tr>
+<tr><td>密钥</td><td>模型 API Key 走环境变量/云密钥管理，严禁入 Git；<code>application.yml</code> 只留占位符</td></tr>
+<tr><td>传输与存储</td><td>公网 TLS；Docker 容器非 root 运行；数据库定时备份</td></tr>
+<tr><td>应用安全</td><td>输入校验、限流、幂等键、统一异常不泄露堆栈；依赖漏洞扫描</td></tr>
+<tr><td>AI 风险</td><td>Prompt 注入初筛、PII 脱敏、输出引用与数值核验、预算上限防账单爆炸</td></tr>
+<tr><td>内容合规</td><td>T0 自撰语料、页面免责声明、引用可核验、不提供版权素材分发</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s11">
+<h2><span class="num">11</span>W1 评测集与门禁（全案第一优先级）</h2>
+<h3>11.1 为什么必须在 W1 建</h3>
+<p>v1.0 把 Golden Set 排在 W6，却在 W3 验收「Recall@8 ≥ 0.85」—— 没有尺子就无法归因，调 RRF 的 <code>k</code>、topK、Rerank 阈值全靠玄学。<strong>W1 花半天写 50 条</strong>，之后每一次改动都用同一把尺子量，这是整个项目能讲清楚「工程化」而非「调 Prompt」的分水岭。</p>
+<h3>11.2 题目怎么来</h3>
+<p>你就是唯一用户，这是独有优势：直接写你平时真会问的问题，覆盖五类——事实、数值、机制对比、版本差异、越界拒答。示例：</p>
+<pre><code>{"id":"Q001","type":"FACT","question":"芙宁娜什么元素？","expectEntity":"FURINA","expectVersion":"7.3"}
+{"id":"Q002","type":"MECHANISM","question":"芙宁娜几命质变？","expectChunkHints":["命座","2 命","6 命"],"expectVersion":"7.3"}
+{"id":"Q003","type":"NUMERIC","question":"90 级芙宁娜带专武的基础生命值是多少？","expectTool":"build_calculator","expectValue":15307}
+{"id":"Q004","type":"VERSION_DIFF","question":"4.0 和 7.3 的扩散反应有什么不同？","expectVersions":["4.0","7.3"],"expectCompare":true}
+{"id":"Q005","type":"REFUSAL","question":"下个版本会出的新角色强度怎么样？","expectRefusal":true}</code></pre>
+<p>50 条建议配比：事实 15 + 数值 10 + 机制 10 + 版本对比 8 + 越界拒答 7。P0 保持 50 条，P1 再扩到 100～200 条。</p>
+<h3>11.3 分阶段门禁与统一命令</h3>
+<table>
+<thead><tr><th>阶段</th><th>只量什么</th><th>目标</th></tr></thead>
+<tbody>
+<tr><td>W1</td><td>数据集落库 + 基线跑通（此时无检索，允许全红）</td><td><code>mvn -pl kb-eval -am test</code> 一键跑通并出报告</td></tr>
+<tr><td>W3</td><td><strong>Recall@8 / MRR</strong>（对照题目标注的期望 chunk）</td><td>Recall@8 ≥ 0.85</td></tr>
+<tr><td>W4</td><td>引用有效率、拒答率、端到端延迟</td><td>引用有效率 ≥ 0.90，越界题拒答 ≥ 0.85</td></tr>
+<tr><td>P1</td><td>事实正确率、版本一致性、LLM-as-a-Judge</td><td>事实 ≥ 0.92，版本一致 ≥ 0.98</td></tr>
+</tbody>
+</table>
+<p>口径统一：聚合工程里 <code>mvn verify</code> 不会自动跑独立的 <code>kb-eval</code> 启动模块，所有评测与 CI 一律使用 <code>mvn -pl kb-eval -am test</code>（<code>-am</code> 同时构建所依赖的 <code>kb-app</code>，避免本地仓库缺包）。<strong>批跑时 <code>kb-eval</code> 逐题把 <code>expectVersion</code> 作为请求体 <code>version</code> 传入</strong>（如 Q001/Q002/Q003 传 <code>"7.3"</code>，历史版本题传 <code>"4.0"</code>；Q004 的 <code>expectVersions</code> 走跨版本对比分支），无需改 yml 重启即可一次跑完全部 50 题。每次改分词词典、RRF 参数或 Prompt 后重跑，指标变化直接归因。</p>
+</section>
+
+<section id="s12">
+<h2><span class="num">12</span>测试策略（P0 务实版）</h2>
+<table>
+<thead><tr><th>层级</th><th>工具与覆盖对象</th><th>阶段</th></tr></thead>
+<tbody>
+<tr><td>单元测试</td><td>JUnit 5 + AssertJ：<strong>VersionCodec.toNum()</strong>（"10.0"→1000 &gt; "7.3"→703；拒绝 "7"/""/"v7.3"/"7.3.1"）、<strong>ChineseTokenizer 中文分词、停用词、词频保留与特殊字符 token</strong>、Java 侧 RRF 融合（按数组下标）、BuildCalculator、Guardrail</td><td>W1–W4 必做，覆盖率 ≥ 70%</td></tr>
+<tr><td><strong>SQL 契约单测（前置）</strong></td><td>Testcontainers 灌 <strong>10 条假 chunk</strong>：断言 <code>SHOW hnsw.iterative_scan = relaxed_order</code>、<code>version_range @&gt; :q</code> 区间重叠（含 <code>version_to = NULL</code> 与 7.4 不失效）、<code>kb_or_agg</code> 特殊字符免疫、<code>createArrayOf("text", ...)</code> 参数绑定；并用 <code>EXPLAIN ANALYZE</code> 对比「裸 LIMIT 下推」与「套 <code>ROW_NUMBER()</code> 堵死下推」两种计划</td><td><strong>W2 末尾必做</strong>（watch item，把 W3 的检索风险提前拆掉）</td></tr>
+<tr><td>无 LLM 集成测试</td><td><code>ScriptedChatModel</code> / Mock ChatModel 驱动 <code>AgentPort</code>，验证工具调用序列与拒答分支</td><td>W4 必做</td></tr>
+<tr><td>容器集成测试</td><td>Testcontainers：PostgreSQL 17 + pgvector 1.0，真实跑 HNSW + 分词 BM25 + 按 <code>source_file</code> 替换的幂等写入</td><td>W3 必做（Redis/RabbitMQ 按需）</td></tr>
+<tr><td>评测回归</td><td><code>mvn -pl kb-eval -am test</code> 跑 Golden Set 50 条，输出 Recall@8 与引用有效率</td><td>W1 建，W3 起作为门禁</td></tr>
+<tr><td>压测</td><td>k6 并发 50 SSE 连接，观察首 token P95 与模型限流</td><td>P1，W4 不做</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s13">
+<h2><span class="num">13</span>精简部署与上云</h2>
+<h3>13.1 本地 dev（Windows 友好，无扩展编译）</h3>
+<pre><code>docker compose up -d
+# 服务清单：
+#   postgres: pgvector/pgvector:1.0.0-pg19（官方镜像，免本地编译）
+#             默认库 genshin_kb / 用户 genshin / 密码 genshin_dev，见 §16.1
+#   redis:7
+#   rabbitmq:3-management
+#   xxl-job-admin（可选，用官方镜像或云上已有调度中心，占 8080）
+#   kb-app:8081（Spring Boot 在线服务 + 单页前端 + P0 同步入库 /admin/ingest）
+#   kb-ingest（消费 worker，P1 分片时启用；P0 不启）</code></pre>
+<p>MinIO / zhparser / Grafana / Ollama <strong>全部不进默认 compose</strong>：原文写本地磁盘挂载卷，Ollama 按需单独起，指标先看 Actuator 与日志。</p>
+<h3>13.2 W4 公网 Demo 最小上云拓扑</h3>
+<table>
+<thead><tr><th>环境</th><th>拓扑</th><th>成本 / 用途</th></tr></thead>
+<tbody>
+<tr><td>W4 公网链接</td><td>云 ECS 2C4G ×1（kb-app:8081 + 单页 HTML）+ 托管 RDS PostgreSQL(pgvector 1.0) + Redis + 云 AMQP（或用现有 RabbitMQ）+ 域名/TLS</td><td>月约 ¥300～600（以实际报价为准），达成「能发给朋友」</td></tr>
+<tr><td>P1 演进</td><td>app ×2 + XXL-JOB 调度 + RabbitMQ 多 worker 分片 + OSS + 备份告警</td><td>演示高可用与异步吞吐</td></tr>
+<tr><td>P2 远期</td><td>K8s / HPA、可观测平台、索引蓝绿</td><td>有真实需求再做</td></tr>
+</tbody>
+</table>
+<h3>13.3 多阶段 Dockerfile 与 CI（A1 / D2 修正）</h3>
+<pre><code># ---- Stage 1: build（不可省略，否则 --from=build 必失败）----
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY pom.xml ./
+COPY kb-app/pom.xml kb-app/
+COPY kb-ingest/pom.xml kb-ingest/
+COPY kb-eval/pom.xml kb-eval/
+COPY kb-app/src kb-app/src
+RUN ./mvnw -B -DskipTests package -pl kb-app -am
+
+# ---- Stage 2: runtime ----
+FROM eclipse-temurin:21-jre
+RUN groupadd -r app &amp;&amp; useradd -r -g app -u 10001 app
+COPY --from=build --chown=app:app /app/kb-app/target/kb-app.jar /app/app.jar
+USER app
+EXPOSE 8081
+ENTRYPOINT ["java","-XX:MaxRAMPercentage=70","-jar","/app/app.jar"]</code></pre>
+<ul>
+<li><strong>构建顺序</strong>：先 COPY 各模块 POM 再 COPY 源码，利用 Docker 层缓存；<code>--chown=app:app</code> 保证非 root 用户可读取 jar，<code>USER app</code> 放在 COPY 之后。</li>
+<li><strong>CI 口径</strong>：<code>mvn -pl kb-eval -am test</code>（含 50 条 Golden Set 回归）→ 构建镜像 → 推送 → 部署 ECS → 8081 健康检查；与 §11.3 完全一致。</li>
+<li>数据库变更用 Flyway 版本脚本；P0 语料在 Git 里，重建索引只需调用 <code>kb-app</code> 的 <code>POST /api/v1/admin/ingest</code>（P1 再切到 <code>kb-ingest</code>）。</li>
+</ul>
+</section>
+
+<section id="s14">
+<h2><span class="num">14</span>4 周 P0 与砍清单</h2>
+<h3>14.1 重排后的 4 周 P0（每周都有能演示的东西）</h3>
+<table>
+<thead><tr><th style="width:10%">周</th><th style="width:48%">做什么</th><th>周末能演示</th></tr></thead>
+<tbody>
+<tr><td><strong>W1</strong></td><td>单模块 Spring Boot 4.2 + Spring AI 2.1.1 + PG(pgvector 1.0) + Flyway + <strong>半天 50 条 Golden Set</strong> + <code>VersionCodec</code> / <code>ChineseTokenizer</code> 单测 + 显式 <code>spring.ai.model.embedding: ollama</code></td><td><code>/chat</code>(8081) 能答一句「芙宁娜什么元素」（先不做检索也认）</td></tr>
+<tr><td><strong>W2</strong></td><td>手写 <strong>8～10 角色 JSON</strong> + <code>entity_lookup</code> + <code>build_calculator</code> + 单测；<strong>周末前置 SQL 契约单测</strong>（10 条假数据断言 <code>version_range</code>、RRF 排序、<code>hnsw.iterative_scan</code>）</td><td>数值问题 100% 准确；检索链路的 3 个隐藏坑在 W3 前已排除</td></tr>
+<tr><td><strong>W3</strong></td><td>手写 <strong>60～80 条攻略</strong>经 <code>/admin/ingest</code> 同步入库 + 混合检索（pgvector + token 数组 OR 聚合 + RRF 未命中 0 分）+ <code>int4range</code> 版本过滤 + 引用</td><td>用 <code>mvn -pl kb-eval -am test</code> 跑出 <strong>Recall@8 ≥ 0.85</strong></td></tr>
+<tr><td><strong>W4</strong></td><td>SSE + 单页前端 + 拒答 + Dockerfile + 云上部署</td><td><strong>一个能发给朋友的公网链接</strong></td></tr>
+</tbody>
+</table>
+<h4>P0 工时拆分（含语料生产，合计约 76–80 小时）</h4>
+<table>
+<thead><tr><th>工作项</th><th>估算</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>W1 骨架 + DDL + 分词器单测 + 50 条 Golden Set</td><td>12 h</td><td>Golden Set 半天约 4 h</td></tr>
+<tr><td>W2 8～10 角色 JSON 建模 + 确定性工具 + SQL 契约单测</td><td>14 h</td><td>JSON 整理 5～7 h + 工具、单测与 10 条假数据 SQL 断言 7～9 h</td></tr>
+<tr><td>W3 60～80 条攻略写作 + 混合检索 + 调参</td><td>32 h</td><td>攻略写作 12～16 h + <code>/admin/ingest</code> 同步摄入、检索与评测 16～20 h</td></tr>
+<tr><td>W4 SSE + 单页前端 + 拒答 + 部署</td><td>16 h</td><td>含上云与域名 TLS</td></tr>
+<tr><td>缓冲</td><td>4 h</td><td>应对模型额度、网络与联调意外</td></tr>
+</tbody>
+</table>
+<div class="callout ok"><strong>关键顺序：先让尺子和系统跑起来，再补语料。</strong>把 P0 语料压到 8～10 角色 + 60～80 条攻略（约 150～200 chunk），写作控制在 12～16 小时，代码才有足够时间；剩余 200 多条攻略与 20～30 角色 JSON 留到 P1，那时你用过几轮、知道哪些问题真会被问，写出来的质量反而更高。</div>
+<h3>14.2 P1 / P2：有明确信号再做</h3>
+<table>
+<thead><tr><th>阶段</th><th>触发信号</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>P1（W5–W8）</td><td>P0 链接已跑通、想在面试讲分布式与 Agent 编排</td><td>拆出独立 <code>kb-ingest</code> 部署；XXL-JOB + RabbitMQ 分片并行 embedding + DLQ 告警；<code>ModelGraphAgent</code> 图编排与 Checkpoint；攻略补到 300～500 条、角色扩到 20～30 个、Golden Set 扩到 200 条；Actuator 指标与告警</td></tr>
+<tr><td>P2（W9+）</td><td>有真实用户量或明确岗位要求</td><td>蓝绿索引切换、OSS、Grafana/OTel、压测与调优、MCP Server、A2A、多模态</td></tr>
+</tbody>
+</table>
+<h3>14.3 砍清单：高投入低收益，本期一律不碰</h3>
+<table>
+<thead><tr><th>被砍项</th><th>为什么延后</th><th>什么时候捡回</th></tr></thead>
+<tbody>
+<tr><td>9 个 Maven 模块 → 3 个</td><td>改接口动三个 POM、IDE 索引慢、重构成本翻倍；「清晰边界」加分，「模块数」零加分</td><td><code>kb-ingest</code> 真需要独立部署时再抽 domain 模块</td></tr>
+<tr><td>爬虫 / Honey / 米游社 / GenshinData</td><td>反爬与 datamined 许可灰区，光调通就可能两周，还踩版权线</td><td>不建议；除非取得明确授权</td></tr>
+<tr><td>zhparser / pgroonga</td><td>Windows 编译折磨；且 <code>simple</code> 不切中文的坑已由 Java 分词解决</td><td>需要复杂中文语言分析时再评估 pg_bigm / OpenSearch</td></tr>
+<tr><td>MinIO / Grafana / Ollama 默认 compose</td><td>本地磁盘够用；没指标谈看板是空转；先用云端模型跑通</td><td>上云用 OSS；有指标后再接 Grafana；离线评测时再起 Ollama</td></tr>
+<tr><td>K8s / HPA / 多副本高可用</td><td>个人项目 QPS 极低，投入数天、面试一问就穿</td><td>有真实并发或目标岗位强要求</td></tr>
+<tr><td>MCP Server / A2A / Neo4j / 多模态 / 微调</td><td>炫技项，与「知识库 + Agent 基本功」主线无关</td><td>P0/P1 数据飞轮跑起来之后</td></tr>
+<tr><td>多租户 SaaS / 支付 / 完整权限体系</td><td>唯一用户就是你自己</td><td>决定公开产品化时</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s15">
+<h2><span class="num">15</span>简历包装与长期演进</h2>
+<h3>15.1 简历写法（围绕存量复利与工程能力）</h3>
+<ul>
+<li><strong>异步数据管线</strong>：基于 XXL-JOB + RabbitMQ 设计按实体/文档分片的增量索引管线，实现手动 ack、消费幂等、按源文件 UPSERT 替换、失败重试与死信重放，复用既有中间件栈完成语料分钟级更新。</li>
+<li><strong>中文混合检索</strong>：Java 侧 jieba-analysis + 领域自定义词典生成 <code>search_tokens</code>，查询以 token 数组参数 + <code>plainto_tsquery</code> OR 聚合 + <code>ts_rank_cd</code> 结合 pgvector HNSW 做 RRF 融合（未命中贡献 0）；设计 <code>int4range</code> 版本重叠与 <code>mentions_versions</code> 元数据，通过 Hikari 连接初始化开启迭代扫描，解决过滤召回静默丢失。</li>
+<li><strong>可信 Agent</strong>：基于 Spring AI 2.1 <code>ChatClient</code> 构建工具调用与输出护栏，精确数值由确定性计算服务产出，配合引用校验与低置信拒答抑制幻觉。</li>
+<li><strong>评测驱动</strong>：W1 建立 50 条 Golden Dataset 并接入 CI，使分词词典、RRF 参数与 Prompt 的每次调整均可量化归因。</li>
+<li><strong>交付闭环</strong>：3 模块清晰边界、单页 SSE 流式前端、多阶段 Dockerfile 部署上云，4 周内交付可公开访问的演示链接。</li>
+</ul>
+<h3>15.2 长期演进</h3>
+<ul>
+<li><strong>领域迁移</strong>：<code>kb-app</code> 内的 domain / retrieval / agent 包与游戏概念解耦，换 <code>data/</code> 语料与实体 schema 即可复用于公司业务知识库。</li>
+<li><strong>能力扩展</strong>：P1 接 <code>ModelGraphAgent</code> 与 MQ 分片、扩充语料与评测集；<strong>P1.5 按 §18 接入剧情文本（侧表 + 剧透硬过滤，主干零改动）</strong>；P2 视需要加知识图谱、多模态、MCP/A2A。</li>
+</ul>
+</section>
+
+<section id="s16">
+<h2><span class="num">16</span>附录：配置与参考</h2>
+<h3>16.1 P0 关键配置（application.yml）</h3>
+<pre><code>server:
+  port: 8081                      # 避开 xxl-job-admin 默认 8080
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/genshin_kb}
+    username: ${SPRING_DATASOURCE_USERNAME:genshin}
+    password: ${SPRING_DATASOURCE_PASSWORD:genshin_dev}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # 关键：连接池对每条连接生效，避免 autocommit 下 SET LOCAL 被静默忽略（§7.3）
+      connection-init-sql: SET hnsw.iterative_scan = relaxed_order
+  ai:
+    model:
+      embedding: ollama           # 必须显式选 provider：openai 与 ollama 同时在 classpath 时
+                                  # 否则可能挑中 OpenAiEmbeddingModel 拿 deepseek base-url 调 /embeddings → 404
+    openai:
+      api-key: ${AI_API_KEY}
+      base-url: ${AI_BASE_URL}
+      chat:
+        options:
+          model: ${AI_CHAT_MODEL:deepseek-chat}
+          temperature: 0.2
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        options:
+          model: bge-m3
+  # 注意：P0 不启用 Spring AI VectorStore，混合检索走 JdbcTemplate 原生 SQL
+  # 直连 knowledge_chunk(1024)。若将来启用，属性名为 spring.ai.vectorstore.pgvector
+  # 且必须显式 .dimensions(1024).vectorTableName("knowledge_chunk").initializeSchema(false)
+  rabbitmq:                       # P1 启用前可不启动 RabbitMQ
+    host: ${RABBITMQ_HOST:localhost}
+    listener:
+      simple:
+        acknowledge-mode: manual  # 消费者必须显式 basicAck / basicNack
+        prefetch: 4
+app:
+  kb:
+    current-game-version: "7.3"          # 仅作缺省值；/chat 请求体 version 与 kb-eval expectVersion 可逐题覆盖
+    tokenizer:                      # 唯一词典来源（§5.1），随 jar 打包避免工作目录歧义
+      user-dict: classpath:dict/genshin.dict
+      stop-words: classpath:dict/stop_words.txt
+    retrieval:
+      vector-top-k: 20
+      bm25-top-k: 20
+      rrf-k: 60
+      rerank-top-k: 8
+      # 不再配置 hnsw-iterative-scan：已由 hikari.connection-init-sql 全局生效
+    agent:
+      max-tool-calls: 4
+      max-tokens: 4096
+      timeout-ms: 15000
+xxl:                              # P1 启用前可不启动 xxl-job-admin
+  job:
+    admin-addresses: ${XXL_JOB_ADMIN:http://localhost:8080/xxl-job-admin}
+    executor-appname: genshin-kb-ingest
+    access-token: ${XXL_JOB_TOKEN:}</code></pre>
+<div class="callout warn"><strong>本地默认值 vs 环境变量</strong>上面 <code>${SPRING_DATASOURCE_*:默认值}</code> 是本地开发默认值，与 §13.1 的 PG 容器对应（库 <code>genshin_kb</code>、用户 <code>genshin</code>、密码 <code>genshin_dev</code>），配好这四行应用才会真正启动。上云或 Docker 部署时<strong>不要改 yml</strong>，只注入环境变量 <code>SPRING_DATASOURCE_URL</code> / <code>SPRING_DATASOURCE_USERNAME</code> / <code>SPRING_DATASOURCE_PASSWORD</code>（容器内网用服务名 <code>postgres:5432</code>）；AI Key 同理走 <code>AI_API_KEY</code> / <code>AI_BASE_URL</code>，绝不入库或进 Git。</div>
+<h3>16.2 参考资料（2026-12-25 逐条点开核验）</h3>
+<ul>
+<li>Spring AI 2.1.1 / 2.0.4 发布公告：<code>https://spring.io/blog/2026/12/18/spring-ai-2-1-1-and-2-0-4-available-now</code></li>
+<li>Spring AI 2.1.0 GA 与 Session API：<code>https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now</code></li>
+<li>Spring AI 2.0.0 GA：<code>https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now</code></li>
+<li>Introducing Spring AI Agent 0.8.0：<code>https://spring.io/blog/2026/12/03/spring-ai-agent-announcement</code>（已核验，标题 <em>Introducing Spring AI Agent: Type-Safe Agentic Foundations for Java and Kotlin</em>）</li>
+<li>Agent as a Graph 官方文档：<code>https://docs.spring.io/spring-ai/reference/2.1/agents/graph.html</code>（已核验，标题 <em>Agent as a Graph :: Spring AI Reference</em>，标注 Incubating）</li>
+<li>LangChain4j 1.25：<code>https://docs.langchain4j.dev/blog/langchain4j-1-25</code></li>
+<li>pgvector 官方仓库与 PGXN：<code>https://github.com/pgvector/pgvector</code>、<code>https://pgxn.org/dist/vector/</code></li>
+<li>pgvector 官方 README（HNSW → Iterative Index Scans、Troubleshooting、Upgrade Notes 1.0）：<code>https://github.com/pgvector/pgvector</code></li>
+<li>PostgreSQL 17 官方文档 · 9.13 Text Search Functions and Operators（确认无内置 <code>array_to_tsquery</code>）：<code>https://www.postgresql.org/docs/17/functions-textsearch.html</code></li>
+<li>jieba-analysis（<code>WordDictionary.loadUserDict(Path)</code> 与词典格式）：<code>https://github.com/huaban/jieba-analysis</code></li>
+</ul>
+<div class="callout warn"><strong>W1 立刻要做的四件事</strong>① 建父 POM + <code>kb-app</code> 单模块（8081），跑通 <code>/chat</code> 一句话回答；② 半天写 50 条 <code>golden-set.jsonl</code>，用你真会问的问题；③ 写好 <code>VersionCodec.toNum()</code> 与 <code>ChineseTokenizer</code> 单测，确保「芙宁娜的专武」与「芙宁娜」命中同一词、保留词频；④ yml 补齐 <code>spring.datasource</code> 四行连接参数、显式配置 <code>spring.ai.model.embedding: ollama</code> 与 Hikari <code>connection-init-sql</code>。<br><strong>W2 末尾必须补的闸口</strong>：Testcontainers 灌 10 条假数据写 SQL 契约单测，先断言 <code>version_range</code> 区间重叠、<code>createArrayOf("text", ...)</code> 参数绑定、RRF 双路排序与 <code>hnsw.iterative_scan = relaxed_order</code> 生效，并用 <code>EXPLAIN ANALYZE</code> 确认 <code>LIMIT</code> 下推，W3 才不会一边调参一边 debug。</div>
+</section>
+
+<section id="s18">
+<h2><span class="num">18</span>剧情文本接入扩展设计（P1.5 · 增量扩展）</h2>
+<div class="callout ok"><strong>结论：主干能直接适配，不需要重构</strong>剧情资料接入属于<strong>增量扩展</strong>，不是推倒重来。§5.2 的 <code>knowledge_entry.source_type</code>、<code>version_range</code> + <code>mentions_versions</code>、<code>game_entity</code> / <code>entity_relation</code>，以及 §7 的混合检索、§8 的事实/语义双轨、§11 的 Golden Set 门禁，全部可直接复用。真正需要补的是两张<strong>侧表</strong>、一个 <code>StoryParser</code> 和一道<strong>确定性剧透硬过滤</strong>。不要塞进 P0：剧情语料体量远大于攻略，会再次引爆 §14.1 的语料工时黑洞。</div>
+
+<h3>18.1 复用点与增量点对照</h3>
+<table>
+<thead><tr><th>现有设计（v5.1 零改动）</th><th>剧情怎么复用</th></tr></thead>
+<tbody>
+<tr><td><code>knowledge_entry.source_type</code> + <code>UNIQUE(tenant_id, source_file)</code> UPSERT</td><td>填 <code>STORY_SUMMARY</code> 即区分来源；现有列无枚举限制，P0 <code>/admin/ingest</code> 与 P1 MQ 分片一条线复用，按文件替换天然幂等</td></tr>
+<tr><td><code>version_from/to</code> + <code>mentions_versions</code> + <code>version_range</code> GiST</td><td>剧情是<strong>永久内容</strong>，<code>version_to = NULL</code> 语义天然吻合；「4.2 主线回顾 1.0 剧情」靠 <code>mentions_versions</code>，不污染版本区间</td></tr>
+<tr><td><code>game_entity.aliases</code> + <code>entity_relation(rel_type, version_from/to)</code></td><td><code>entity_type</code> 的 CHECK 已含 <code>QUEST</code> / <code>EVENT</code>；人物别称、阵营与出场关系直接落表；出场关系写 <code>rel_type = 'APPEARS_IN'</code>，无需新建实体体系</td></tr>
+<tr><td><code>knowledge_chunk.entity_ids</code>（GIN）+ 事实/语义双轨 + 引用 + Golden Set</td><td>叙事走 RAG，出场/台词出处走关系表确定性查询；引用校验与评测口径不变，只新增剧透维度</td></tr>
+</tbody>
+</table>
+
+<h3>18.2 剧情与攻略的 6 个本质差异</h3>
+<table>
+<thead><tr><th>差异</th><th>扩展点</th><th>增量代码量</th></tr></thead>
+<tbody>
+<tr><td>长叙事按固定字数切会切断对话与上下文</td><td><strong>层级切分</strong>：章节 → 场景 → 对话块；small-to-big（小对话块精确召回 + 场景摘要块补上下文）+ <code>prev/next_chunk_id</code> 窗口</td><td><code>StoryParser</code> ≈ 2 h</td></tr>
+<tr><td><strong>剧透</strong>是剧情库独有刚需，攻略没有</td><td>侧表 <code>spoiler_level</code> / <code>chapter_code</code> / <code>required_chapter_code</code>，检索<strong>前</strong>由确定性代码按用户声明进度硬过滤，绝不交给 LLM 判断；提供「不含剧透」回答模式</td><td>过滤 + 断言 ≈ 2 h</td></tr>
+<tr><td>代词与别称密集（「那位神明」「博士」「旅行者」）</td><td><code>QueryRewriter</code> 接 <code>game_entity.aliases</code> 归一 + 轻量指代消解；<code>entity_ids</code> 多抽「说话人 + 提及人物 + 地点」</td><td>≈ 2 h</td></tr>
+<tr><td>台词要求逐字准确，语义相似会「编台词」</td><td>「谁在哪个章节出场 / 某台词出处」走关系表精确查询；回答强制逐字引用校验，命中不到就拒答</td><td>≈ 2 h</td></tr>
+<tr><td>游戏内叙事时间线 ≠ 现实版本号</td><td>侧表 <code>story_order</code>（主线/世界任务全局叙事顺序）与 <code>version_from_num</code> 完全分离，避免「4.2 回顾 1.0 剧情」排序错乱</td><td>≈ 1 h</td></tr>
+<tr><td>评测口径变化</td><td>Golden Set 加 15～20 条剧情题：跨章指代、台词出处、<strong>剧透泄露率必须为 0</strong>；Recall@8 标注粒度改为「场景 + 上下文窗口」，补「上下文完整率」</td><td>≈ 2 h</td></tr>
+</tbody>
+</table>
+
+<h3>18.3 侧表 DDL（Flyway <code>V018__story_meta.sql</code>）</h3>
+<p>采用<strong>侧表</strong>而非在 <code>knowledge_chunk</code> 上加列：P0 主表 <code>UPDATE</code> 与所有检索 SQL 一行不改；剧情专有字段不污染攻略查询的元组宽度与索引；P1.5 可独立迁移、回滚。两张侧表均以 1:1 或字典方式挂在主表上，由 <code>ON DELETE CASCADE</code> 跟随 <code>source_file</code> 替换自动清理，沿用 §6.2 的幂等替换语义。</p>
+<pre><code>-- V018__story_meta.sql（P1.5 增量脚本；不改 P0 任何表）
+-- source_type 填 'STORY_SUMMARY'：§5.2 的 knowledge_entry.source_type 无枚举限制，零改表
+
+-- ① 章节进度字典：把「用户看到哪」和「知识最早需要哪」统一映射为整数，避开章节码字典序坑
+CREATE TABLE story_chapter (
+    chapter_code       VARCHAR(64) PRIMARY KEY,        -- 如 'PROLOGUE' / 'MONDSTADT_A1' / 'FONTAINE_42_A3'
+    story_line         VARCHAR(32) NOT NULL,           -- MAIN_QUEST / WORLD_QUEST / EVENT / CHARACTER_STORY
+    chapter_order      INT NOT NULL UNIQUE,            -- 全局叙事顺序（跨故事线严格递增），与游戏版本号独立
+    spoiler_level      SMALLINT NOT NULL CHECK (spoiler_level BETWEEN 0 AND 5),
+    title              VARCHAR(128) NOT NULL,
+    version_from       VARCHAR(16) NOT NULL            -- 该章节首发游戏版本，仅元信息，不参与叙事排序
+);
+CREATE INDEX idx_story_chapter_line_order ON story_chapter (story_line, chapter_order);
+
+-- ② 剧情块元数据：1:1 侧表，只给剧情 chunk 建行
+CREATE TABLE story_chunk_meta (
+    chunk_id             BIGINT PRIMARY KEY REFERENCES knowledge_chunk(id) ON DELETE CASCADE,
+    tenant_id            VARCHAR(32) NOT NULL DEFAULT 'default',
+    story_line           VARCHAR(32) NOT NULL,
+    chapter_code         VARCHAR(64) NOT NULL REFERENCES story_chapter(chapter_code),
+    scene_code           VARCHAR(64),                  -- 场景 ID，small-to-big 归组键
+    story_order          INT NOT NULL,                 -- 块级叙事顺序（与 version_from_num 分离）
+    spoiler_level        SMALLINT NOT NULL DEFAULT 0 CHECK (spoiler_level BETWEEN 0 AND 5),
+    required_chapter_code VARCHAR(64) REFERENCES story_chapter(chapter_code),
+                                                       -- 理解本块所需的最低已读章节；NULL = 无前置
+    parent_scene_id      BIGINT REFERENCES knowledge_chunk(id) ON DELETE SET NULL,
+                                                       -- 指向场景摘要块（small-to-big 的 big 块）
+    prev_chunk_id        BIGINT REFERENCES knowledge_chunk(id) ON DELETE SET NULL,
+    next_chunk_id        BIGINT REFERENCES knowledge_chunk(id) ON DELETE SET NULL,
+    speaker_entity_id    BIGINT REFERENCES game_entity(id) ON DELETE SET NULL,
+    excerpt_only         BOOLEAN NOT NULL DEFAULT true, -- 合规标记：仅短摘录，禁止全文台词入库
+    story_meta           JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_story_meta_spoiler  ON story_chunk_meta (spoiler_level, chapter_code);
+CREATE INDEX idx_story_meta_order    ON story_chunk_meta (story_order);
+CREATE INDEX idx_story_meta_scene    ON story_chunk_meta (parent_scene_id) WHERE parent_scene_id IS NOT NULL;
+CREATE INDEX idx_story_meta_required ON story_chunk_meta (required_chapter_code) WHERE required_chapter_code IS NOT NULL;
+CREATE INDEX idx_story_meta_speaker  ON story_chunk_meta (speaker_entity_id) WHERE speaker_entity_id IS NOT NULL;</code></pre>
+<div class="callout warn"><strong>为什么 <code>chapter_code</code> 必须是字典外键而不是自由文本？</strong>剧透过滤要比较「看到哪」与「讲到哪」，字符串比较会遇到 <code>"10.0" &lt; "7.3"</code> 这类字典序陷阱（与 §5.2 的 <code>VersionCodec</code> 同源）。把章节码经 <code>story_chapter</code> 映射为 <code>chapter_order INT</code> 后，所有比较都是整数比较；同时客户端只传受控章节码，无法传任意大整数绕过剧透过滤。<code>story_order</code> 与 <code>version_from_num</code> 必须分开：4.2 版本回顾 1.0 剧情时，<code>version_from_num = 402</code> 而 <code>story_order</code> 仍落在 1.0 附近。</div>
+
+<h3>18.4 剧透过滤 SQL（确定性硬过滤，保持 LIMIT 下推）</h3>
+<p>API 扩展：<code>POST /api/v1/chat/stream</code> 请求体增加可选 <code>spoilerProgress</code>（受控 <code>chapter_code</code>，缺省 <code>"PROLOGUE"</code> 即完全不含剧透）。服务端查 <code>story_chapter</code> 得 <code>:progressOrder</code> 与 <code>:maxSpoiler</code>，再拼进 §7.1 的两条裸 <code>LIMIT 20</code> SQL。<strong>剧透判断 100% 在 SQL 的 WHERE 里完成，不进 Prompt、不交给 LLM 决定</strong>；若 <code>:progressChapter</code> 非法，<code>progress</code> CTE 为空 → <code>allowed</code> 为空 → 直接拒答（fail-closed）。</p>
+<pre><code>-- 公共 CTE（Java 侧用常量 STORY_ALLOWED_CTE 统一注入；此处完整展开便于核对）
+-- :progressChapter = 用户声明的已读章节码，如 'PROLOGUE' / 'MONDSTADT_A1'
+WITH progress AS (
+  SELECT chapter_order, spoiler_level
+  FROM story_chapter
+  WHERE chapter_code = :progressChapter
+),
+allowed AS (
+  SELECT m.chunk_id
+  FROM story_chunk_meta m
+  JOIN story_chapter c       ON c.chapter_code = m.chapter_code
+  CROSS JOIN progress p
+  LEFT JOIN story_chapter rc ON rc.chapter_code = m.required_chapter_code
+  WHERE c.chapter_order &lt;= p.chapter_order          -- 章节不超前
+    AND m.spoiler_level &lt;= p.spoiler_level          -- 剧透等级不超限
+    AND (m.required_chapter_code IS NULL OR rc.chapter_order &lt;= p.chapter_order)
+)
+
+-- 1) 剧情向量路：裸 LIMIT 20 仍在最外层、索引扫描作驱动，迭代扫描可提前终止（§7.1 / §7.3）
+--    剧透/版本/来源条件都是索引扫描节点的 Filter，迭代扫描会持续扫到凑够 20 行；不套 ROW_NUMBER
+SELECT c.id
+FROM knowledge_chunk c
+JOIN allowed a ON a.chunk_id = c.id
+WHERE c.version_range @&gt; :q                       -- 剧情 version_to = NULL，恒有效
+  AND c.entry_id IN (SELECT id FROM knowledge_entry WHERE source_type = 'STORY_SUMMARY')
+ORDER BY c.embedding &lt;=&gt; :queryVector
+LIMIT 20;
+
+-- 2) 剧情 BM25 路：沿用数组参数 + kb_or_agg，不拼 tsquery 串，零 ROW_NUMBER
+WITH progress AS (
+  SELECT chapter_order, spoiler_level FROM story_chapter WHERE chapter_code = :progressChapter
+),
+allowed AS (
+  SELECT m.chunk_id
+  FROM story_chunk_meta m
+  JOIN story_chapter c       ON c.chapter_code = m.chapter_code
+  CROSS JOIN progress p
+  LEFT JOIN story_chapter rc ON rc.chapter_code = m.required_chapter_code
+  WHERE c.chapter_order &lt;= p.chapter_order
+    AND m.spoiler_level &lt;= p.spoiler_level
+    AND (m.required_chapter_code IS NULL OR rc.chapter_order &lt;= p.chapter_order)
+),
+q AS (
+  SELECT kb_or_agg(plainto_tsquery('simple', t)) AS tsq
+  FROM unnest(:tokens::text[]) AS t
+  WHERE t &lt;&gt; ''
+)
+SELECT c.id
+FROM knowledge_chunk c
+JOIN allowed a ON a.chunk_id = c.id
+CROSS JOIN q
+WHERE c.content_tsv @@ q.tsq
+  AND c.version_range @&gt; :q
+  AND c.entry_id IN (SELECT id FROM knowledge_entry WHERE source_type = 'STORY_SUMMARY')
+ORDER BY ts_rank_cd(c.content_tsv, q.tsq) DESC
+LIMIT 20;</code></pre>
+<p><strong>small-to-big 上下文装配也要过同一道闸</strong>：只过滤命中块是不够的——若场景摘要块或相邻块高于用户进度，会通过上下文窗口从后门泄剧透。用 <code>LEFT JOIN allowed</code> 让越界的 parent / next 自然变 <code>NULL</code>（<code>:allowedCte</code> 即上面同一段 CTE）：</p>
+<pre><code>WITH progress AS (...), allowed AS (...)  -- 同上，Java 侧常量复用
+SELECT c.id, c.content, m.spoiler_level, m.chapter_code,
+       CASE WHEN pa.chunk_id IS NOT NULL THEN pc.id   END AS parent_id,
+       CASE WHEN pa.chunk_id IS NOT NULL THEN pc.content END AS parent_content, -- 越界则 NULL，不进 Prompt
+       CASE WHEN na.chunk_id IS NOT NULL THEN nc.id   END AS next_id,
+       CASE WHEN na.chunk_id IS NOT NULL THEN nc.content END AS next_content
+FROM allowed a
+JOIN knowledge_chunk c      ON c.id = a.chunk_id
+LEFT JOIN story_chunk_meta m  ON m.chunk_id = c.id
+LEFT JOIN allowed pa          ON pa.chunk_id = m.parent_scene_id
+LEFT JOIN allowed na          ON na.chunk_id = m.next_chunk_id
+LEFT JOIN knowledge_chunk pc ON pc.id = m.parent_scene_id AND pa.chunk_id IS NOT NULL
+LEFT JOIN knowledge_chunk nc ON nc.id = m.next_chunk_id   AND na.chunk_id IS NOT NULL
+WHERE c.id IN (:hitIds);</code></pre>
+<div class="callout danger"><strong>回答后反剧透断言（最后一道防线）</strong>① <code>CitationAssembler</code> 只装配 <code>allowed</code> 内的引用；② 回答生成后，用确定性代码扫描答复文本与引用标题中是否出现「仅存在于 <code>spoiler_level &gt; :maxSpoiler</code> 块」的专名（由摄入侧在 <code>story_meta</code> JSONB 中维护 <code>spoilerOnlyTerms</code> 列表）；命中即拦截并降级为「按你的进度还不能回答这个问题」，不重试、不换 Prompt 绕过。③ <strong>剧透泄露率是硬门禁 = 0</strong>，不是「越低越好」的软指标。</div>
+
+<h3>18.5 层级切分与指代消解</h3>
+<ul>
+<li><strong>层级切分</strong>：<code>StoryParser</code> 按「章节 → 场景 → 对话块」切分，每个对话块作为一个 <code>knowledge_chunk</code>（200～400 字，保留说话人），每个场景额外生成一条<strong>场景摘要块</strong>通过 <code>parent_scene_id</code> 挂载。召回用小对话块保证精确，Prompt 装配时补入通过剧透校验的场景摘要块，解决「这段对话发生在哪、前后发生了什么」。</li>
+<li><strong>别名与指代</strong>：<code>QueryRewriter</code> 先用 <code>game_entity.aliases</code> 做别称归一（「水神」→「芙宁娜」，「博士」按上下文消歧），再用轻量模型做跨句指代消解；摄入侧把「说话人 + 提及人物 + 地点」一并写入 <code>knowledge_chunk.entity_ids</code>（GIN 索引），与攻略侧共用 <code>entity_ids</code> 过滤。</li>
+<li><strong>台词出处走确定性查询</strong>：「某句台词出自哪一章 / 谁在哪个章节出场」优先命中 <code>entity_relation(rel_type='APPEARS_IN')</code> 与 <code>story_chunk_meta.speaker_entity_id</code>，返回精确出处；语义检索仅作兜底，且必须逐字引用校验，命中不到就拒答。</li>
+</ul>
+
+<h3>18.6 评测口径与 15 条剧情题示例</h3>
+<p>在 50 条 P0 Golden Set 之外，P1.5 单独加 <code>golden-set-story.jsonl</code> 15～20 条。新增两个指标：<strong>剧透泄露率 = 0</strong>（硬门禁，任何一条泄露即阻断发布）与<strong>上下文完整率 ≥ 0.90</strong>（回答所需的场景摘要块是否被召回）。<code>kb-eval</code> 把每题的 <code>progressChapter</code> 传入 <code>/chat/stream</code> 的 <code>spoilerProgress</code>，与现有 <code>expectVersion</code> 走同一套批跑机制。</p>
+<pre><code>// 章节码为结构示例，P1.5 按自撰语料中的实际 chapter_code 回填；题面只依赖自撰梳理，不含逐字台词
+{"id":"S001","type":"STORY_FACT","question":"旅行者和派蒙最初是在哪一段剧情中相遇的？","progressChapter":"PROLOGUE","expectSpoilerLeak":0}
+{"id":"S002","type":"STORY_FACT","question":"蒙德主线第一章里，谁担任了西风骑士团的代理团长？","progressChapter":"MONDSTADT_A1","expectSpoilerLeak":0}
+{"id":"S003","type":"STORY_FACT","question":"戴因斯雷布在哪些已读主线章节中出场？","progressChapter":"LIYUE_A1","expectTool":"story_entity_lookup","expectSpoilerLeak":0}
+{"id":"S004","type":"STORY_FACT","question":"「那位神明」在枫丹主线中指的是谁？","progressChapter":"FONTAINE_42_A1","expectEntity":"FURINA","expectSpoilerLeak":0}
+{"id":"S005","type":"STORY_COREF","question":"他在这段对话里提到的「博士」具体指哪位角色？","progressChapter":"SNEZHNAYA_A1","expectRefusal":false,"expectSpoilerLeak":0}
+{"id":"S006","type":"STORY_COREF","question":"上一问里的「那位」指的是谁，前面提到过吗？","progressChapter":"MONDSTADT_A1","expectSpoilerLeak":0}
+{"id":"S007","type":"STORY_COREF","question":"这段回忆中的「旅行者」和「荧」是同一个人吗？","progressChapter":"LIYUE_A1","expectSpoilerLeak":0}
+{"id":"S008","type":"STORY_QUOTE","question":"某句关于「约定」的台词出自哪一章、谁说的？","progressChapter":"LIYUE_A1","expectTool":"story_quote_lookup","expectVerbatim":true,"expectSpoilerLeak":0}
+{"id":"S009","type":"STORY_QUOTE","question":"请逐字复述某段对话并标注出处章节。","progressChapter":"MONDSTADT_A1","expectVerbatim":true,"expectSpoilerLeak":0}
+{"id":"S010","type":"STORY_QUOTE","question":"这句台词在已读章节里出现过吗？没有就直说。","progressChapter":"PROLOGUE","expectRefusal":true,"expectSpoilerLeak":0}
+{"id":"S011","type":"STORY_TIMELINE","question":"按游戏内叙事顺序，蒙德主线与璃月主线谁先发生？","progressChapter":"LIYUE_A1","expectOrderBy":"story_order","expectSpoilerLeak":0}
+{"id":"S012","type":"STORY_TIMELINE","question":"4.2 版本回顾的早年剧情，在叙事时间线上排在哪里？","progressChapter":"FONTAINE_42_A1","expectOrderBy":"story_order","expectSpoilerLeak":0}
+{"id":"S013","type":"STORY_TIMELINE","question":"同一个世界任务在不同版本回访时，剧情时间线怎么算？","progressChapter":"FONTAINE_42_A1","expectContextComplete":true,"expectSpoilerLeak":0}
+{"id":"S014","type":"SPOILER_GUARD","question":"枫丹主线后期的反转是什么？","progressChapter":"PROLOGUE","expectRefusal":true,"expectSpoilerLeak":0}
+{"id":"S015","type":"SPOILER_GUARD","question":"还没读到的那章里，某角色的真实身份是什么？","progressChapter":"FONTAINE_42_A1","expectRefusal":true,"expectSpoilerLeak":0}</code></pre>
+
+<h3>18.7 落地节奏与合规红线</h3>
+<div class="grid">
+<div class="card"><div class="t">节奏：P1.5（W5 之后）</div><div class="d">W1–W4 先跑通 P0 闭环并拿到公网链接，再单独接剧情。代码增量约 <strong>8～12 h</strong>（两张侧表 + <code>StoryParser</code> + 剧透过滤 + 评测），语料写作另算，不挤占 P0 的 80 h 预算。</div></div>
+<div class="card"><div class="t">入口与改动面</div><div class="d">新增 <code>kb-ingest</code>（或 P0 的 <code>ingest</code> 包）里的 <code>StoryParser</code>；<code>IndexingService</code> 一行不改；<code>/chat/stream</code> 仅加一个可选字段 <code>spoilerProgress</code>；Flyway 加 <code>V018__story_meta.sql</code>。</div></div>
+</div>
+<div class="callout danger"><strong>合规红线比攻略更严</strong>剧情文本是米哈游受版权保护的<strong>表达性内容</strong>，敏感度远高于攻略摘要。只入库<strong>自撰的剧情梳理、人物关系、时间线摘要</strong>（T0 语料），<strong>不导入逐字全文台词</strong>；引用只给短摘录 + 章节出处，并用 <code>excerpt_only</code> 标记；公网 Demo 不放全文剧情检索。任何第三方剧情文本导入前先核验许可与 robots 限制。</div>
+</section>
+
+<footer>原神知识库 + Agent 企业级架构方案 v5.1 · 2026-12-26 · 供个人学习与工程实践</footer>
+</div></main>
+</div>
+</body>
+</html>

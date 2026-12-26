@@ -1,0 +1,50 @@
+server:
+  port: 8081                      # 避开 xxl-job-admin 默认 8080
+
+spring:
+  application:
+    name: genshin-kb-app
+  datasource:
+    # 本地默认值与 §13.1 PG 容器对应；上云/容器部署只注入 SPRING_DATASOURCE_* 环境变量，不改 yml
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/genshin_kb}
+    username: ${SPRING_DATASOURCE_USERNAME:genshin}
+    password: ${SPRING_DATASOURCE_PASSWORD:genshin_dev}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # 连接池对每条连接生效，避免 autocommit 下 SET LOCAL 被静默忽略（§7.3）
+      connection-init-sql: SET hnsw.iterative_scan = relaxed_order
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    model:
+      embedding: ollama           # classpath 同时有 openai 与 ollama 时必须显式指定，避免误调 404
+    openai:
+      api-key: ${AI_API_KEY:sk-local-placeholder}
+      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${AI_CHAT_MODEL:deepseek-chat}
+          temperature: 0.2
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        options:
+          model: bge-m3
+    # P0 不启用 Spring AI VectorStore，混合检索走 JdbcTemplate 原生 SQL 直连 knowledge_chunk(1024)
+
+app:
+  kb:
+    current-game-version: "7.3"   # 仅作缺省值；/chat 请求体 version 与 kb-eval expectVersion 可逐题覆盖
+    tokenizer:
+      user-dict: classpath:dict/genshin.dict
+      stop-words: classpath:dict/stop_words.txt
+    retrieval:
+      vector-top-k: 20
+      bm25-top-k: 20
+      rrf-k: 60
+      rerank-top-k: 8
+    agent:
+      max-tool-calls: 4
+      max-tokens: 4096
+      timeout-ms: 15000
