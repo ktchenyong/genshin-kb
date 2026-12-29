@@ -1,0 +1,12 @@
+{
+  "code": "SACRIFICIAL_SWORD",
+  "name": "祭礼剑",
+  "aliases": ["祭礼剑", "行秋常用武器"],
+  "weaponType": "SWORD",
+  "rarity": 4,
+  "versionFrom": "1.0",
+  "versionTo": null,
+  "stats90": {"atk90": 454, "subStat": "ER", "subStatValue": 61.3},
+  "passive": "气定神闲：元素战技造成伤害时有40%概率重置该技能冷却时间，该效果每30秒只能触发一次",
+  "sourceNote": "本人依据武器图鉴资料整理，非商业学习用途"
+}

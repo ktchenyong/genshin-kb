@@ -1,0 +1,23 @@
+{
+  "code": "NEUVILLETTE",
+  "name": "那维莱特",
+  "aliases": ["那维莱特", "水龙王", "龙王", "那维"],
+  "element": "HYDRO",
+  "weaponType": "CATALYST",
+  "rarity": 5,
+  "versionFrom": "4.1",
+  "versionTo": null,
+  "baseStats": {"hp90": 14695, "atk90": 209, "def90": 576},
+  "talents": {
+    "normal": "普通攻击·如水从平",
+    "skill": "泪水啊，我必偿还",
+    "burst": "潮水啊，我已归来",
+    "mechanism": "蓄力重击·诉论心证可移动并吸收源水之滴以加速蓄力与回血，蓄力完满转为重击·衡平推裁持续造成水元素范围伤害；生命值高于50%时施放将持续消耗生命值；基于当前生命值超出上限30%的部分获得最多30%水元素伤害加成"
+  },
+  "constellations": [
+    {"level": 2, "name": "律法的命诫", "effect": "每存在一层遗龙之荣，使重击·衡平推裁的暴击伤害提升14%，至多提升42%"},
+    {"level": 6, "name": "忿怒的报偿", "effect": "施放重击·衡平推裁时吸收附近源水之滴可延长持续时间，每2秒额外释放两道洪流造成生命值上限10%的水元素伤害"}
+  ],
+  "signatureWeapon": "TOME_OF_THE_EVERFLOWING_WATERS",
+  "sourceNote": "本人依据游戏内角色资料与米游社观测枢整理，非商业学习用途"
+}

@@ -334,6 +334,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
 }</code></pre>
 <div class="callout warn"><strong>标准答案必须先核准</strong>上面命座名与 90 级面板已按游戏内文本核对（2 命「女人皆善变，仿若水中萍。」、6 命「诸君听我颂，共举爱之杯！」、防御 696）；手写入库与 Golden Set 的标准答案必须同源，否则评测是在量「自己写错的答案」。角色数值随版本调整时，以 <code>version_from/to</code> 标注生效区间。</div>
 <div class="callout ok"><strong>为什么这比爬虫值钱？</strong>手写 8～10 个角色 JSON 的过程，你会被迫想清楚：实体主键与版本区间怎么设计、别名与同义词怎么归一、天赋/命座/数值怎么分层、攻略文本与结构化事实怎么关联、冲突怎么仲裁。这些是<strong>数据建模能力</strong>，面试能讲 10 分钟；爬虫只能讲「我怎么处理反爬」，1 分钟就结束，还踩版权线。</div>
+<h3>4.2.1 武器 JSON 样例与含专武面板口径（W2 定稿）</h3>
+<p>W2 选定<strong>含专武完整面板</strong>口径，除 <code>data/characters/*.json</code> 外需同步手写对应武器 <code>data/weapons/*.json</code>；两者均由你依据游戏内资料核对，<code>FactCatalog</code> 会做严格 schema 校验（未知字段、重复 code、别名冲突、版本区间、数值范围、专武引用存在性、武器类型匹配）。</p>
+<pre><code>{
+  "code": "SPLENDOR_OF_TRANQUIL_WATERS",
+  "name": "静水流涌之辉",
+  "aliases": ["静水流涌之辉", "芙宁娜专武", "水神专武"],
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "4.2",
+  "versionTo": null,
+  "stats90": {"atk90": 542, "subStat": "CRIT_DMG", "subStatValue": 88.2},
+  "passive": "湖光的朝与暮：当前生命值变动提升元素战技伤害，队友生命值变动提升生命值上限；后台可触发",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}</code></pre>
+<ul>
+<li><code>stats90.subStat</code> 枚举：<code>HP_PCT / ATK_PCT / DEF_PCT / CRIT_RATE / CRIT_DMG / EM / ER / HP_FLAT / ATK_FLAT / DEF_FLAT</code>；<code>subStatValue</code> 用百分数数值（<code>88.2</code> 表示 88.2%，<code>EM</code> 为固定点数）。</li>
+<li><code>build_calculator</code> 公式：<code>HP = (角色 hp90 + 武器固定生命) × (1 + 武器生命%)</code>，<code>ATK = (角色 atk90 + 武器 atk90 + 武器固定攻击) × (1 + 武器攻击%)</code>，<code>DEF</code> 同理；暴击率基础 5%、暴击伤害基础 50% 再叠加武器副属性。<strong>不含圣遗物、天赋与战斗内动态增益</strong>。</li>
+<li>W2 仅支持 <code>level = 90</code> 精确白值（角色 JSON 只存 90 级三项白值）；1–89 级需导入官方成长曲线后开放，禁止线性插值编造数值。</li>
+</ul>
+<div class="callout warn"><strong>Q003 口径已核准</strong>静水流涌之辉 90 级副属性为暴击伤害 88.2%，不提供生命值白值或生命值百分比，因此「90 级芙宁娜带专武的基础生命值」仍是 <code>15307</code>，与 Golden Set Q003 的 <code>expectValue</code> 一致；含专武后攻击力白值 <code>244 + 542 = 786</code>、暴击伤害 <code>50 + 88.2 = 138.2%</code>。其余角色入库后，其 NUMERIC 题的标准答案必须由 <code>BuildCalculator</code> 输出与手写 JSON 同源核准。</div>
 <h3>4.3 攻略语料格式（Markdown + 版本区间元数据）</h3>
 <pre><code>---
 title: 芙宁娜 4.2 与 7.3 版本养成思路对比
@@ -868,7 +888,7 @@ async function ask() {
 <thead><tr><th>层级</th><th>工具与覆盖对象</th><th>阶段</th></tr></thead>
 <tbody>
 <tr><td>单元测试</td><td>JUnit 5 + AssertJ：<strong>VersionCodec.toNum()</strong>（"10.0"→1000 &gt; "7.3"→703；拒绝 "7"/""/"v7.3"/"7.3.1"）、<strong>ChineseTokenizer 中文分词、停用词、词频保留与特殊字符 token</strong>、Java 侧 RRF 融合（按数组下标）、BuildCalculator、Guardrail</td><td>W1–W4 必做，覆盖率 ≥ 70%</td></tr>
-<tr><td><strong>SQL 契约单测（前置）</strong></td><td>Testcontainers 灌 <strong>10 条假 chunk</strong>：断言 <code>SHOW hnsw.iterative_scan = relaxed_order</code>、<code>version_range @&gt; :q</code> 区间重叠（含 <code>version_to = NULL</code> 与 7.4 不失效）、<code>kb_or_agg</code> 特殊字符免疫、<code>createArrayOf("text", ...)</code> 参数绑定；并用 <code>EXPLAIN ANALYZE</code> 对比「裸 LIMIT 下推」与「套 <code>ROW_NUMBER()</code> 堵死下推」两种计划</td><td><strong>W2 末尾必做</strong>（watch item，把 W3 的检索风险提前拆掉）</td></tr>
+<tr><td><strong>SQL 契约单测（前置）</strong></td><td>Testcontainers 灌 <strong>10 条假 chunk</strong>：断言 <code>SHOW hnsw.iterative_scan = relaxed_order</code>、<code>version_range @&gt; :q</code> 区间重叠（含 <code>version_to = NULL</code> 与 7.4 不失效）、<code>kb_or_agg</code> 特殊字符免疫、<code>createArrayOf("text", ...)</code> 参数绑定；并用 <code>EXPLAIN ANALYZE</code> 对比「裸 LIMIT 下推」与「套 <code>ROW_NUMBER()</code> 堵死下推」两种计划。镜像固定 <code>pgvector/pgvector:1.0.0-pg18</code>（与本地 <code>genshin-pg</code> 一致）；小表上 <code>idx_chunk_ver_gist</code> 可能抢走 HNSW 路径，契约测试关闭 seqscan/bitmapscan/sort 锁定下推，W3 用真实数据量复核执行计划</td><td><strong>W2 末尾必做</strong>（watch item，把 W3 的检索风险提前拆掉）</td></tr>
 <tr><td>无 LLM 集成测试</td><td><code>ScriptedChatModel</code> / Mock ChatModel 驱动 <code>AgentPort</code>，验证工具调用序列与拒答分支</td><td>W4 必做</td></tr>
 <tr><td>容器集成测试</td><td>Testcontainers：PostgreSQL 17 + pgvector 1.0，真实跑 HNSW + 分词 BM25 + 按 <code>source_file</code> 替换的幂等写入</td><td>W3 必做（Redis/RabbitMQ 按需）</td></tr>
 <tr><td>评测回归</td><td><code>mvn -pl kb-eval -am test</code> 跑 Golden Set 50 条，输出 Recall@8 与引用有效率</td><td>W1 建，W3 起作为门禁</td></tr>

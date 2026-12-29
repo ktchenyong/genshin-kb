@@ -1,0 +1,12 @@
+{
+  "code": "TOME_OF_THE_EVERFLOWING_WATERS",
+  "name": "万世流涌大典",
+  "aliases": ["万世流涌大典", "那维莱特专武", "大典"],
+  "weaponType": "CATALYST",
+  "rarity": 5,
+  "versionFrom": "4.1",
+  "versionTo": null,
+  "stats90": {"atk90": 542, "subStat": "CRIT_DMG", "subStatValue": 88.2},
+  "passive": "万世的浪涛：生命值提升16%，当前生命值提升或降低时重击伤害提升14%至多叠加3层，叠满或刷新时恢复8点元素能量",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

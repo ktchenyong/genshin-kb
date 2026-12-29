@@ -1,0 +1,12 @@
+{
+  "code": "SPLENDOR_OF_TRANQUIL_WATERS",
+  "name": "静水流涌之辉",
+  "aliases": ["静水流涌之辉", "芙宁娜专武", "水神专武"],
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "4.2",
+  "versionTo": null,
+  "stats90": {"atk90": 542, "subStat": "CRIT_DMG", "subStatValue": 88.2},
+  "passive": "湖光的朝与暮：当前生命值变动提升元素战技伤害，队友生命值变动提升生命值上限；后台可触发",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

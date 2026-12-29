@@ -1,0 +1,23 @@
+{
+  "code": "RAIDEN_SHOGUN",
+  "name": "雷电将军",
+  "aliases": ["雷电将军", "雷神", "影", "巴尔泽布"],
+  "element": "ELECTRO",
+  "weaponType": "POLEARM",
+  "rarity": 5,
+  "versionFrom": "2.1",
+  "versionTo": null,
+  "baseStats": {"hp90": 12907, "atk90": 337, "def90": 789},
+  "talents": {
+    "normal": "梦想一心",
+    "skill": "神变·恶曜开眼",
+    "burst": "奥义·梦想真说",
+    "mechanism": "诸愿百眼之轮依据队友施放元素爆发的能量积累愿力；施放奥义·梦想真说后进入梦想一心状态，普攻/重击/下落攻击转为雷伤并视为元素爆发伤害，命中时为附近角色恢复元素能量；基于元素充能效率超过100%的部分提升能量恢复与雷元素伤害加成"
+  },
+  "constellations": [
+    {"level": 2, "name": "斩铁断金", "effect": "奥义·梦想真说的梦想一刀与梦想一心状态下的攻击无视敌人60%的防御力"},
+    {"level": 4, "name": "誓奉常道", "effect": "梦想一心状态结束后，附近队伍中所有角色攻击力提升30%，持续10秒"}
+  ],
+  "signatureWeapon": "ENGULFING_LIGHTNING",
+  "sourceNote": "本人依据游戏内角色资料与米游社观测枢整理，非商业学习用途"
+}

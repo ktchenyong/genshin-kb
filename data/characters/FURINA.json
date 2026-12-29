@@ -1,0 +1,23 @@
+{
+  "code": "FURINA",
+  "name": "芙宁娜",
+  "aliases": ["水神", "芙宁娜", "芙卡洛斯"],
+  "element": "HYDRO",
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "4.2",
+  "versionTo": null,
+  "baseStats": {"hp90": 15307, "atk90": 244, "def90": 696},
+  "talents": {
+    "normal": "独舞之邀",
+    "skill": "孤心沙龙",
+    "burst": "万众狂欢",
+    "mechanism": "积累气氛值，按全队生命值变动提升伤害与水元素伤害加成"
+  },
+  "constellations": [
+    {"level": 2, "name": "女人皆善变，仿若水中萍。", "effect": "气氛值获取效率提升250%，溢出部分每点提升生命值上限0.35%，至多140%"},
+    {"level": 6, "name": "诸君听我颂，共举爱之杯！", "effect": "施放孤心沙龙获得万众瞩目10秒，普攻/重击/下落攻击转水伤并基于生命值上限增伤，短时驻场输出质变"}
+  ],
+  "signatureWeapon": "SPLENDOR_OF_TRANQUIL_WATERS",
+  "sourceNote": "本人依据游戏内角色资料整理，非商业学习用途"
+}

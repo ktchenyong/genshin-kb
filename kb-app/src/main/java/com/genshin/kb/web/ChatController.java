@@ -2,6 +2,8 @@ package com.genshin.kb.web;
 
 import com.genshin.kb.agent.ChatService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -53,6 +55,13 @@ public class ChatController {
             emitter.completeWithError(e);
         }
         return emitter;
+    }
+
+    /** Spring Boot 默认隐藏 ResponseStatusException 的 reason，这里显式回传，便于 ApiPost/前端排障 */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(ResponseStatusException e) {
+        return ResponseEntity.status(e.getStatusCode())
+                .body(Map.of("error", e.getReason() == null ? "Bad Request" : e.getReason()));
     }
 
     public record ChatRequest(String question, String version) {

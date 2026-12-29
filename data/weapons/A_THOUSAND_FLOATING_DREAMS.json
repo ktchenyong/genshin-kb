@@ -1,0 +1,12 @@
+{
+  "code": "A_THOUSAND_FLOATING_DREAMS",
+  "name": "千夜浮梦",
+  "aliases": ["千夜浮梦", "纳西妲专武"],
+  "weaponType": "CATALYST",
+  "rarity": 5,
+  "versionFrom": "3.2",
+  "versionTo": null,
+  "stats90": {"atk90": 542, "subStat": "EM", "subStatValue": 265},
+  "passive": "千夜的曙歌：队伍中每个其他角色按元素类型相同或不同，分别为装备者提供32点元素精通或10%对应元素伤害加成，每种至多叠加3层；并为附近队友提供40点元素精通",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

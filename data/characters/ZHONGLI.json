@@ -1,0 +1,23 @@
+{
+  "code": "ZHONGLI",
+  "name": "钟离",
+  "aliases": ["钟离", "岩神", "摩拉克斯", "岩王帝君", "岩王爷"],
+  "element": "GEO",
+  "weaponType": "POLEARM",
+  "rarity": 5,
+  "versionFrom": "1.0",
+  "versionTo": null,
+  "baseStats": {"hp90": 14695, "atk90": 251, "def90": 738},
+  "talents": {
+    "normal": "普通攻击·岩雨",
+    "skill": "地心",
+    "burst": "天星",
+    "mechanism": "长按地心生成玉璋护盾，伤害吸收量基于钟离生命值上限，对所有元素与物理伤害有150%吸收效果；护盾庇护下使附近敌人全元素与物理抗性降低20%，不可叠加"
+  },
+  "constellations": [
+    {"level": 2, "name": "石者，八荒韫玉而明", "effect": "天星陨落时，会为附近的角色赋予玉璋护盾"},
+    {"level": 6, "name": "金玉，礼予天地四方", "effect": "玉璋护盾生效期间，受到伤害的40%转为等额生命值恢复，单次恢复量不超过角色最大生命值的8%"}
+  ],
+  "signatureWeapon": "VOIDBREAKER_S_STING",
+  "sourceNote": "本人依据游戏内角色资料与米游社观测枢整理，非商业学习用途"
+}

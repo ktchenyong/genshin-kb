@@ -1,0 +1,23 @@
+{
+  "code": "KADEHARU_KAZUHA",
+  "name": "枫原万叶",
+  "aliases": ["枫原万叶", "万叶"],
+  "element": "ANEMO",
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "1.6",
+  "versionTo": null,
+  "baseStats": {"hp90": 13348, "atk90": 297, "def90": 807},
+  "talents": {
+    "normal": "我流剑术",
+    "skill": "千早振",
+    "burst": "万叶之一刀",
+    "mechanism": "元素战技可点按或长按起跳并接下落攻击，接触水/火/冰/雷元素时发生元素转化；触发扩散反应后按每点元素精通为全队提供0.04%对应元素伤害加成（持续8秒）；元素爆发留下流风秋野领域，接触元素可发生一次元素转化"
+  },
+  "constellations": [
+    {"level": 2, "name": "山岚残芯", "effect": "万叶之一刀的流风秋野持续期间，枫原万叶自己与其中场上角色的元素精通各提升200点，不可叠加"},
+    {"level": 6, "name": "血赤叶红", "effect": "施放千早振或万叶之一刀后5秒内获得风元素附魔，每点元素精通使普攻/重击/下落攻击伤害提高0.2%"}
+  ],
+  "signatureWeapon": "FREEDOM_SWORN_PLEDGE",
+  "sourceNote": "本人依据游戏内角色资料与米游社观测枢整理，非商业学习用途"
+}

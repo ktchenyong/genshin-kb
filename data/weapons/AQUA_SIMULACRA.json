@@ -1,0 +1,12 @@
+{
+  "code": "AQUA_SIMULACRA",
+  "name": "若水",
+  "aliases": ["若水", "夜兰专武"],
+  "weaponType": "BOW",
+  "rarity": 5,
+  "versionFrom": "2.7",
+  "versionTo": null,
+  "stats90": {"atk90": 542, "subStat": "CRIT_DMG", "subStatValue": 88.2},
+  "passive": "洗濯诸类之形：生命值提升16%，周围存在敌人时装备者造成的伤害提升20%，场上或后台均可触发",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

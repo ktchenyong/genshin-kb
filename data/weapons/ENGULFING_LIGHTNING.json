@@ -1,0 +1,12 @@
+{
+  "code": "ENGULFING_LIGHTNING",
+  "name": "薙草之稻光",
+  "aliases": ["薙草之稻光", "雷电将军专武", "薙刀"],
+  "weaponType": "POLEARM",
+  "rarity": 5,
+  "versionFrom": "2.1",
+  "versionTo": null,
+  "stats90": {"atk90": 608, "subStat": "ER", "subStatValue": 55.1},
+  "passive": "非时之梦·常世灶食：攻击力获得提升，提升程度相当于元素充能效率超出100%部分的28%，至多提升80%；施放元素爆发后的12秒内元素充能效率提升30%",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

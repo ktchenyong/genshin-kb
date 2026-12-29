@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W2 验收与代码精读方案 · 原神知识库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312332f'/%3E%3Cpath d='M9 20l5-9 3 6 3-4 3 7' fill='none' stroke='%239a6a1f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#12332f; --text:#17202a; --muted:#5b6672; --faint:#8b95a1;
+    --line:#dee3df; --line-soft:#ecefec; --bg:#f4f6f4; --panel:#fff;
+    --bronze:#9a6a1f; --pine:#2f6f5e; --brick:#9a3412;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    --serif:"Songti SC","SimSun","Noto Serif CJK SC",serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.78;-webkit-font-smoothing:antialiased;}
+  a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(18,51,47,.28);}
+  code{font-family:var(--mono);font-size:.86em;background:#e9eeea;color:#12332f;padding:1px 5px;border-radius:3px;word-break:break-all;}
+  .wrap{max-width:940px;margin:0 auto;padding:0 18px 72px;}
+  .top-rule{height:3px;background:var(--ink);}
+  .masthead{max-width:940px;margin:0 auto;padding:26px 18px 0;}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--bronze);font-weight:600;margin-bottom:14px;}
+  h1{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:29px;line-height:1.34;margin:0 0 12px;}
+  .lede{font-size:15.5px;color:var(--muted);margin:0 0 18px;max-width:38em;}
+  .meta-strip{display:flex;flex-wrap:wrap;gap:0 22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--muted);}
+  .meta-strip b{color:var(--ink);font-weight:600;}
+
+  nav{position:sticky;top:0;z-index:9;background:rgba(244,246,244,.94);backdrop-filter:saturate(140%) blur(6px);border-bottom:1px solid var(--line);}
+  .nav-in{max-width:940px;margin:0 auto;padding:0 18px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+  .nav-in::-webkit-scrollbar{display:none;}
+  nav a{flex:0 0 auto;font-size:13px;color:var(--muted);padding:11px 11px;border-bottom:2px solid transparent;}
+  nav a:hover{color:var(--ink);border-bottom-color:var(--bronze);}
+  nav a:first-child{padding-left:0;}
+
+  section{padding-top:44px;}
+  h2{font-size:19px;font-weight:700;color:var(--ink);margin:0 0 6px;}
+  .sec-note{font-size:13.5px;color:var(--faint);margin:0 0 20px;}
+  h3{font-size:15px;font-weight:700;color:var(--ink);margin:30px 0 8px;}
+  h3 .idx{font-family:var(--mono);color:var(--bronze);margin-right:8px;font-weight:600;}
+  p{margin:0 0 14px;}
+  .small{font-size:13.5px;}
+  .muted{color:var(--muted);}
+
+  .tbl-scroll{overflow-x:auto;margin:0 0 18px;}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--panel);font-size:13.5px;}
+  caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--faint);padding-bottom:7px;}
+  th{text-align:left;font-weight:600;color:var(--ink);font-size:12.5px;background:#eef2ef;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:bottom;}
+  td{padding:10px 11px;border-bottom:1px solid var(--line-soft);vertical-align:top;line-height:1.66;}
+  tr:last-child td{border-bottom:none;}
+
+  .st{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;padding:1px 6px;border-radius:2px;white-space:nowrap;}
+  .st-new{background:#e2efe9;color:#1f5748;}
+  .st-mod{background:#f4ead8;color:#7c5314;}
+  .st-del{background:#f7e3dc;color:#8f2f10;}
+
+  /* 对比块 */
+  .cmp{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
+  .cmp > div{flex:1 1 300px;min-width:260px;padding:13px 15px;background:var(--panel);border:1px solid var(--line);}
+  .cmp .wrong{border-left:3px solid var(--brick);}
+  .cmp .right{border-left:3px solid var(--pine);}
+  .cmp h4{margin:0 0 7px;font-size:13.5px;font-weight:700;}
+  .cmp .wrong h4{color:#8f2f10;}
+  .cmp .right h4{color:#1f5748;}
+  .cmp p{font-size:13px;color:var(--muted);margin:0;line-height:1.7;}
+
+  /* 时间条 */
+  .bar{display:flex;flex-wrap:wrap;height:auto;gap:6px;margin:0 0 8px;}
+  .bar span{flex:1 1 120px;padding:9px 10px;font-size:12.5px;line-height:1.5;color:#fff;}
+  .bar b{display:block;font-family:var(--mono);font-size:14px;font-weight:700;}
+  .b1{background:#1f5748;} .b2{background:#2f6f5e;} .b3{background:#9a6a1f;} .b4{background:#6d4f18;}
+
+  /* 验收清单 */
+  .grp{margin:0 0 26px;border-top:1px solid var(--line);padding-top:14px;}
+  .grp-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:9px;margin-bottom:10px;}
+  .grp-hd h3{margin:0;font-size:15.5px;}
+  .grp-hd .cnt{font-family:var(--mono);font-size:11.5px;color:var(--faint);}
+  .chk{list-style:none;margin:0;padding:0;}
+  .chk li{display:flex;gap:11px;padding:9px 0;border-bottom:1px dotted var(--line);align-items:flex-start;}
+  .chk li:last-child{border-bottom:none;}
+  .chk input{
+    flex:0 0 auto;width:19px;height:19px;margin:3px 0 0;accent-color:#1f5748;cursor:pointer;
+    min-width:19px;
+  }
+  .chk label{cursor:pointer;font-size:13.5px;line-height:1.7;}
+  .chk label b{color:var(--ink);}
+  .chk .cmd{display:block;font-family:var(--mono);font-size:12px;color:#3f4d47;background:#f1f6f3;border-left:2px solid var(--pine);padding:5px 9px;margin-top:5px;line-height:1.65;word-break:break-all;}
+  .chk .exp{display:block;font-size:12px;color:var(--faint);margin-top:4px;}
+  .chk input:checked + label{color:var(--faint);}
+  .chk input:checked + label b{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px;}
+
+  #prog{
+    position:sticky;top:41px;z-index:8;background:var(--panel);border:1px solid var(--line);
+    padding:9px 14px;font-family:var(--mono);font-size:12.5px;color:var(--muted);
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  #prog .track{flex:1;height:4px;background:#e6ebe7;min-width:60px;}
+  #prog .fill{height:4px;width:0;background:var(--pine);transition:width .2s ease;}
+  #prog b{color:var(--ink);}
+
+  /* 精读表 */
+  .read{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;background:var(--panel);margin-bottom:10px;}
+  .read th{font-size:12px;}
+  .read td:first-child{font-family:var(--mono);font-size:12px;color:var(--ink);}
+
+  footer{border-top:1px solid var(--line);margin-top:52px;padding:16px 0 0;font-size:12px;color:var(--faint);line-height:1.8;}
+
+  @media (max-width:767px){
+    .tbl-scroll{box-shadow:inset -14px 0 12px -12px rgba(18,51,47,.32);-webkit-overflow-scrolling:touch;}
+    .tbl-scroll table{min-width:700px;}
+    .read{display:block;overflow-x:auto;min-width:0;}
+    .read table{min-width:680px;}
+  }
+  @media (min-width:768px){
+    body{font-size:15.5px;}
+    h1{font-size:36px;}
+    .masthead{padding-top:40px;}
+    section{padding-top:56px;}
+    h2{font-size:21px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}
+</style>
+</head>
+<body>
+<div class="top-rule"></div>
+
+<header class="masthead">
+  <div class="eyebrow">W2 PLAN / ACCEPTANCE + READING</div>
+  <h1>W2：把「数值题」打到 100%</h1>
+  <p class="lede">
+    这一周不接检索、不调 embedding、不写攻略。只做三件事：手写角色与武器 JSON、
+    把确定性工具做出来、用 10 条假数据把检索 SQL 的坑提前拆掉。
+  </p>
+  <div class="meta-strip">
+    <span>预算 <b>14 h</b></span>
+    <span>新增类 <b>5</b></span>
+    <span>改造文件 <b>3</b></span>
+    <span>验收项 <b>24</b></span>
+    <span>语料 <b>8–10 角色 + 8–10 武器</b></span>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-in">
+    <a href="#scope">先纠正边界</a>
+    <a href="#deliver">交付物</a>
+    <a href="#accept">验收清单</a>
+    <a href="#read">代码精读</a>
+    <a href="#timebox">时间盒</a>
+    <a href="#traps">五个坑</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 边界 ============ -->
+<section id="scope">
+  <h2>先纠正一件事：W2 不碰 chunk，也不碰 embedding</h2>
+  <p class="sec-note">我上一轮把「解析 + 拆三份 + 逐块向量化」说成 W2 的工作，那是 W2 和 W3 混在了一起。按你方案 §14.1 的定义，切分是这样的：</p>
+
+  <div class="cmp">
+    <div class="wrong">
+      <h4>上一轮我说的（偏差）</h4>
+      <p>W2 = 角色 JSON 解析 → 同时写 <code>game_entity</code> + <code>knowledge_entry</code> + <code>knowledge_chunk</code>，逐块 embedding，再接检索。这套组合按你业余时间算至少要 25–30 小时，一周做不完。</p>
+    </div>
+    <div class="right">
+      <h4>方案 §14.1 的定义（照这个做）</h4>
+      <p>W2 = 8–10 个角色 JSON + 武器 JSON → 只写 <code>game_entity</code> 与 <code>entity_relation</code>；做 <code>entity_lookup</code> 与 <code>build_calculator</code>；再用 <b>10 条假数据</b>把检索 SQL 跑通。14 小时。</p>
+    </div>
+  </div>
+
+  <p><b>为什么这样切反而更好，有三个理由：</b></p>
+  <p class="small" style="margin-bottom:10px;">① <b>数值题不需要向量。</b>「90 级芙宁娜带专武生命值是多少」这条链路里，一个 <code>embedding</code> 都用不上——查表 + 算数就够了。先把它做到 100% 准确，W2 周末你就有一个「回答绝对正确」的演示，而不用等 W3 的检索调参。</p>
+  <p class="small" style="margin-bottom:10px;">② <b>SQL 契约先用假数据验，别用真语料验。</b>W3 你要一边写 60–80 条攻略、一边 debug 检索 SQL，两件事互相干扰。W2 用 10 条 INSERT 进去的假 chunk 把「迭代扫描生效没」「区间右开对不对」「RRF 未命中会不会白送分」验完，W3 只剩调参。</p>
+  <p class="small" style="margin-bottom:10px;">③ <b>W2 不需要 Ollama。</b>没有 embedding 调用、没有 LLM 调用，<code>bge-m3</code> 和 deepseek 都可以不启动。这是这一周最大的时间红利。</p>
+
+  <h3>这一周明确不做</h3>
+  <p class="small muted">
+    不写 <code>knowledge_chunk</code> 的真实数据（只用假数据）· 不调 embedding · 不写攻略 Markdown · 不写混合检索的 Java 实现（只写 SQL 契约测试）· 不动 SSE 真流式 · 不启 kb-ingest 的 XXL-JOB / RabbitMQ。
+  </p>
+</section>
+
+<!-- ============ 交付物 ============ -->
+<section id="deliver">
+  <h2>交付物：5 个新类，3 个改造</h2>
+  <p class="sec-note">路径按你现在的包结构写，和方案 §4.1 的包名略有出入（你现在全在 <code>com.genshin.kb</code> 下分 <code>agent/domain/ingest/web/tokenizer/util/config</code>），以你实际结构为准。</p>
+
+  <div class="tbl-scroll">
+    <table>
+      <caption>W2 文件清单</caption>
+      <colgroup><col style="width:8%"><col style="width:34%"><col style="width:58%"></colgroup>
+      <thead><tr><th>动作</th><th>文件</th><th>职责与必须守住的约束</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="st st-new">新增</span></td>
+          <td><code>ingest/FactCatalog.java</code></td>
+          <td>加载 <code>data/characters/*.json</code> 与 <code>data/weapons/*.json</code>，做<b>严格校验</b>：未知字段直接失败（Jackson <code>FAIL_ON_UNKNOWN_PROPERTIES</code>）、<code>code</code> 重复、别名跨实体冲突、<code>version_from</code> 晚于 <code>version_to</code>、数值越界、专武引用不存在、武器类型与角色不匹配。校验失败要报出<b>文件名 + 字段名</b>。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-new">新增</span></td>
+          <td><code>ingest/FactWriter.java</code></td>
+          <td>把 catalog 里的事实写进 <code>game_entity</code> + <code>entity_relation</code>。全部走 <code>ON CONFLICT (tenant_id, entity_type, code, version_from) DO UPDATE</code>，<b>一个事务</b>内完成。属性差异（命座、天赋、面板）塞进 <code>attributes JSONB</code>，不新增列。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-new">新增</span></td>
+          <td><code>domain/EntityRepository.java</code></td>
+          <td>查询侧：按别名/名称查实体（走 <code>aliases</code> 的 GIN 与 <code>name</code> 的 trgm），带 <code>version_range</code> 等价的区间条件。返回领域对象，不直接吐 <code>Map</code>。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-new">新增</span></td>
+          <td><code>tools/BuildCalculator.java</code></td>
+          <td>纯函数，无 Spring 依赖、无 IO，<b>可以脱离数据库单测</b>。只支持 <code>level = 90</code>；非 90 直接抛异常，禁止插值（方案 §4.2.1 明令）。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-new">新增</span></td>
+          <td><code>test/SqlContractTest.java</code></td>
+          <td>Testcontainers + <code>pgvector/pgvector:1.0.0-pg19</code>。灌 10 条假 chunk，断言四件事（见验收 E 组）。这是本周<b>技术含量最高</b>的产出。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-mod">改造</span></td>
+          <td><code>config/KbProperties.java</code></td>
+          <td><code>dataDirs()</code> 目前写死 <code>characters</code> 和 <code>guides</code>，<b>没有 <code>weapons</code></b>——而 W2 就要写武器 JSON。改成 yml 可配，默认值含三个目录。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-mod">改造</span></td>
+          <td><code>domain/EntityLookupService.java</code></td>
+          <td>从 9 条内存 Map 改为查 <code>game_entity.aliases</code>。保留原方法签名 <code>canonicalName(String)</code>，这样 <code>RuleBasedAgentPort</code> 一行都不用改——这就是接口隔离的回报。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-mod">改造</span></td>
+          <td><code>ingest/IndexingService.java</code></td>
+          <td>在 <code>replaceBySourceFile()</code> 里接上 FactWriter，并把结果从 <code>SCANNED</code> 改成 <code>WRITTEN</code>，同时向 <code>ingest_job</code> 写一行台账（开始 RUNNING、结束 DONE、计数）。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 验收 ============ -->
+<section id="accept">
+  <h2>验收清单：24 项，按组跑</h2>
+  <p class="sec-note">A–E 组是硬门禁，全绿才算 W2 完成；F 组是周末演示。命令里的 <code>psql</code> 指连到 <code>genshin_kb</code> 库。</p>
+
+  <div id="prog"><span>已完成</span><span class="track"><span class="fill"></span></span><span><b id="done">0</b> / <span id="total">0</span></span></div>
+
+  <!-- A -->
+  <div class="grp">
+    <div class="grp-hd"><h3><span class="idx">A</span>编译与门禁</h3><span class="cnt">4 项</span></div>
+    <ul class="chk">
+      <li><input type="checkbox" id="a1"><label for="a1"><b>整个多模块能编过</b>，包括 kb-eval 的回归
+        <span class="cmd">mvn -q -DskipTests package && mvn -pl kb-eval -am test</span>
+        <span class="exp">预期：BUILD SUCCESS；kb-eval 打印 Loaded 50 golden cases</span></label></li>
+      <li><input type="checkbox" id="a2"><label for="a2"><b>kb-app 全部单测通过</b>，含新增的 3 个测试类
+        <span class="cmd">mvn -pl kb-app test</span>
+        <span class="exp">预期：FactCatalog / BuildCalculator / SqlContract 的用例全绿</span></label></li>
+      <li><input type="checkbox" id="a3"><label for="a3"><b>启动无告警级日志</b>，Flyway 显示 V001 已是最新（不是重新执行）
+        <span class="cmd">mvn -pl kb-app spring-boot:run</span>
+        <span class="exp">预期：Flyway "Schema genshin_kb is up to date. No migration necessary."</span></label></li>
+      <li><input type="checkbox" id="a4"><label for="a4"><b>覆盖率不是摆设</b>：BuildCalculator 与 FactCatalog 的分支覆盖 ≥ 80%
+        <span class="cmd">mvn -pl kb-app test jacoco:report</span>
+        <span class="exp">预期：target/site/jacoco 里两个类的分支覆盖达标</span></label></li>
+    </ul>
+  </div>
+
+  <!-- B -->
+  <div class="grp">
+    <div class="grp-hd"><h3><span class="idx">B</span>事实入库正确性</h3><span class="cnt">5 项</span></div>
+    <ul class="chk">
+      <li><input type="checkbox" id="b1"><label for="b1"><b>角色与武器都进了库，且类型分得开</b>
+        <span class="cmd">SELECT entity_type, count(*) FROM game_entity GROUP BY 1 ORDER BY 1;</span>
+        <span class="exp">预期：CHARACTER 8–10 行，WEAPON 8–10 行，其余类型 0 行</span></label></li>
+      <li><input type="checkbox" id="b2"><label for="b2"><b>专武关系成立</b>，且没有任何悬空引用
+        <span class="cmd">SELECT count(*) FROM entity_relation WHERE rel_type = 'SIGNATURE_WEAPON';</span>
+        <span class="exp">预期：与角色数相同；再跑一次 LEFT JOIN 查 to_id 为 NULL 应为 0</span></label></li>
+      <li><input type="checkbox" id="b3"><label for="b3"><b>别名是数组真进了 GIN</b>，不是拼成字符串
+        <span class="cmd">SELECT name FROM game_entity WHERE aliases @&gt; ARRAY['水神'] AND entity_type='CHARACTER';</span>
+        <span class="exp">预期：芙宁娜（且只返回 1 行）</span></label></li>
+      <li><input type="checkbox" id="b4"><label for="b4"><b>幂等：连跑两次 ingest，行数不变</b>（这是替换式入库的核心断言）
+        <span class="cmd">curl -X POST localhost:8081/api/v1/admin/ingest  (跑两次) 然后 SELECT count(*) FROM game_entity;</span>
+        <span class="exp">预期：两次行数完全相同；ingest_job 多出两行、状态都是 DONE</span></label></li>
+      <li><input type="checkbox" id="b5"><label for="b5"><b>「脏检查」真的生效</b>：不改文件重跑，第二轮应跳过解析
+        <span class="cmd">第二次 ingest 的响应里 skipped &gt; 0，written = 0</span>
+        <span class="exp">预期：content_hash 一致即跳过；这是 W3 增量更新的成本闸门</span></label></li>
+    </ul>
+  </div>
+
+  <!-- C -->
+  <div class="grp">
+    <div class="grp-hd"><h3><span class="idx">C</span>entity_lookup 行为</h3><span class="cnt">4 项</span></div>
+    <ul class="chk">
+      <li><input type="checkbox" id="c1"><label for="c1"><b>三种输入都能归一</b>：正式名、别名、大小写混写
+        <span class="cmd">curl -s "localhost:8081/api/v1/chat/stream" -d '{"question":"水神什么元素"}'</span>
+        <span class="exp">预期：答「水元素」，且不再依赖内存 Map（把库停掉看是否报错即可反证）</span></label></li>
+      <li><input type="checkbox" id="c2"><label for="c2"><b>查不到的别名不瞎猜</b>，原样返回而不是抛异常
+        <span class="exp">预期：<code>canonicalName("某个不存在的神")</code> 返回入参本身，日志 warn 一条</span></label></li>
+      <li><input type="checkbox" id="c3"><label for="c3"><b>软删的实体不参与归一</b>
+        <span class="cmd">UPDATE game_entity SET deleted_at = now() WHERE code='FURINA'; 再查一次</span>
+        <span class="exp">预期：查不到（所有查询都要带 deleted_at IS NULL），测完记得回滚</span></label></li>
+      <li><input type="checkbox" id="c4"><label for="c4"><b>版本区间能收窄</b>：按 :q 传 400 与 703 结果可以不同
+        <span class="exp">预期：如果同一实体有多个 version_from 行，:q 应只命中区间覆盖的那一行</span></label></li>
+    </ul>
+  </div>
+
+  <!-- D -->
+  <div class="grp">
+    <div class="grp-hd"><h3><span class="idx">D</span>build_calculator 数值</h3><span class="cnt">4 项</span></div>
+    <ul class="chk">
+      <li><input type="checkbox" id="d1"><label for="d1"><b>Q003 口径三连</b>：生命 15307、攻击白值 786、暴伤 138.2%
+        <span class="cmd">assertEquals(15307, calc.hp(FURINA, SPLENDOR, 90)); assertEquals(786, ...atk); assertEquals(138.2, ...critDmg)</span>
+        <span class="exp">预期：三个数同时成立——这正是方案 §4.2.1 核准过的口径</span></label></li>
+      <li><input type="checkbox" id="d2"><label for="d2"><b>不带武器时退化为角色白值</b>
+        <span class="exp">预期：atk(无武器) = 244，critDmg = 50.0，不能因为缺参而 NPE</span></label></li>
+      <li><input type="checkbox" id="d3"><label for="d3"><b>非 90 级必须抛异常，不许插值</b>
+        <span class="exp">预期：level=80 抛 IllegalArgumentException，消息里写明「P0 仅支持 90 级」</span></label></li>
+      <li><input type="checkbox" id="d4"><label for="d4"><b>武器类型不匹配要拦住</b>
+        <span class="exp">预期：给芙宁娜（单手剑）配一把法器，抛异常而不是算出个离谱数字</span></label></li>
+    </ul>
+  </div>
+
+  <!-- E -->
+  <div class="grp">
+    <div class="grp-hd"><h3><span class="idx">E</span>SQL 契约单测（本周最重要）</h3><span class="cnt">4 项</span></div>
+    <ul class="chk">
+      <li><input type="checkbox" id="e1"><label for="e1"><b>迭代扫描真的生效</b>
+        <span class="cmd">SELECT current_setting('hnsw.iterative_scan'); -- 通过 @SpringBootTest 拿同一个 Hikari 连接</span>
+        <span class="exp">预期：relaxed_order。若测的是裸 JDBC 连接会拿到默认值，说明 <code>connection-init-sql</code> 没被复用</span></label></li>
+      <li><input type="checkbox" id="e2"><label for="e2"><b>区间右开边界正确</b>：7.3 的 chunk 在 :q=703 命中、:q=704 不命中
+        <span class="cmd">SELECT version_range @&gt; 703, version_range @&gt; 704 FROM knowledge_chunk WHERE id = :fixture;</span>
+        <span class="exp">预期：true / false。这条一旦反了，7.4 上线当天你的答案会集体失效</span></label></li>
+      <li><input type="checkbox" id="e3"><label for="e3"><b>version_to = NULL 表示「至今有效」</b>，不是「最高提及版本」
+        <span class="cmd">SELECT version_range @&gt; 9999 FROM knowledge_chunk WHERE version_to_num IS NULL;</span>
+        <span class="exp">预期：true（无上界）。假数据里要专门留一条 version_to=null 的样本</span></label></li>
+      <li><input type="checkbox" id="e4"><label for="e4"><b>RRF 未命中贡献 0</b>：双路命中必须排在单路命中之前
+        <span class="cmd">构造 3 条假 chunk：A 两路都进 Top5、B 只在向量路、C 只在全文路，断言 score(A) &gt; score(B) 且 score(B) = score(C)</span>
+        <span class="exp">预期：A 最高且 B、C 相等。写错成 COALESCE(vrank,60) 时 B、C 会因为「白送 1/120」而排名失真</span></label></li>
+    </ul>
+  </div>
+
+  <!-- F -->
+  <div class="grp">
+    <div class="grp-hd"><h3><span class="idx">F</span>周末演示（能给人看的东西）</h3><span class="cnt">3 项</span></div>
+    <ul class="chk">
+      <li><input type="checkbox" id="f1"><label for="f1"><b>数值题连续 10 问 10 中对</b>，全部走 <code>build_calculator</code>，不经过 LLM 也能答
+        <span class="exp">预期：这是 W2 的门面——「我的系统在数值类问题上零幻觉」，比 W3 的 Recall@8 更好讲</span></label></li>
+      <li><input type="checkbox" id="f2"><label for="f2"><b>Golden Set 里 10 条 NUMERIC 题全部可判</b>（还没接评测，先人工核）
+        <span class="exp">预期：Q003 这类题的 expectValue 与 BuildCalculator 输出逐一核对，不一致的当场改 JSON 而不是改代码</span></label></li>
+      <li><input type="checkbox" id="f3"><label for="f3"><b>/admin/ingest 的响应可读</b>：written / skipped / failed 三个数，失败带文件名
+        <span class="exp">预期：你能在一个 JSON 里看出「这次灌了几篇、跳了几篇、哪个文件坏了」</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 精读 ============ -->
+<section id="read">
+  <h2>代码精读：先读 5 个，再写 5 个</h2>
+  <p class="sec-note">W2 的阅读量很小，但不是通读——每个文件只读「和你本周动作直接相关的那一段」。读完立刻动手，不要攒着读。</p>
+
+  <h3>读这 5 个（合计约 1.5 小时）</h3>
+  <div class="read">
+    <div class="tbl-scroll">
+      <table>
+        <colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+        <thead><tr><th>文件</th><th>只读这一部分</th><th>读完必须能回答</th></tr></thead>
+        <tbody>
+          <tr><td>V001__init.sql</td><td><code>game_entity</code> 与 <code>entity_relation</code> 两段，共 30 行；索引部分只看 <code>aliases</code> 的 GIN 与那个部分索引</td><td>为什么唯一键要带 <code>version_from</code>？为什么 <code>entity_relation</code> 没有索引？</td></tr>
+          <tr><td>config/KbProperties.java</td><td>整个文件（30 行），重点看 <code>dataDirs()</code> 为什么写死在 record 方法里</td><td>加 <code>weapons</code> 目录要改几处？改 yml 能不能生效？</td></tr>
+          <tr><td>domain/EntityLookupService.java</td><td>整个文件（27 行），只看方法签名与返回契约</td><td>换成查库后，<code>RuleBasedAgentPort</code> 需要改吗？（答案是不需要）</td></tr>
+          <tr><td>agent/RuleBasedAgentPort.java</td><td>只读它怎么调 <code>entityLookup</code>、怎么拼字符串</td><td>W2 结束后这个类要不要改？改哪一行让它接上 build_calculator？</td></tr>
+          <tr><td>resources/golden-set.jsonl</td><td>只读 10 条 <code>"type":"NUMERIC"</code> 的题，看 <code>expectValue</code> / <code>expectMetric</code> 字段</td><td>这 10 条的标准答案，你的 JSON 里都有对应数据吗？缺哪个角色？</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>写这 5 个（顺序不能换）</h3>
+  <p class="small" style="margin-bottom:10px;">
+    <b>① FactCatalog</b>（含 8–10 角色 + 8–10 武器 JSON 落盘）→ 先让「加载 + 校验」全绿，此时还没连库。
+    <b>② FactWriter</b> → 接上 <code>ON CONFLICT</code>，跑通一次真实写入。
+    <b>③ EntityRepository + 改造 EntityLookupService</b> → 让 <code>/chat</code> 的答案来自数据库而不是 Map。
+    <b>④ BuildCalculator</b> → 纯函数 + 单测，当天就能跑出 15307 / 786 / 138.2。
+    <b>⑤ SqlContractTest</b> → 最后做，因为它依赖前四步建立的库与配置。
+  </p>
+
+  <h3>短信箱：契约单测里怎么造 vector(1024)</h3>
+  <p class="small muted" style="margin-bottom:0;">
+    手打 1024 个浮点不现实，用程序生成：<code>String.join(",", Collections.nCopies(1024, "0.01"))</code> 包成 <code>'[...]'::vector</code>。
+    关键是<b>每条假数据的向量要有区分度</b>——比如让 A 的向量与查询向量夹角最小、B 次之，否则 HNSW 的 Top-K 排序是随机的，RRF 断言会时绿时红。
+  </p>
+</section>
+
+<!-- ============ 时间盒 ============ -->
+<section id="timebox">
+  <h2>14 小时怎么切</h2>
+  <p class="sec-note">分四段，每段结束都有一个能验证的产出。不要按「天」排，按「类」排——一个类写完再开下一个，避免四处半成品。</p>
+
+  <div class="bar">
+    <span class="b1"><b>4 h</b>语料 + FactCatalog</span>
+    <span class="b2"><b>3 h</b>FactWriter 入库</span>
+    <span class="b3"><b>3 h</b>lookup + calculator</span>
+    <span class="b4"><b>4 h</b>SQL 契约单测</span>
+  </div>
+  <p class="small muted" style="margin-bottom:18px;">合计 14 h，与你方案 §14.1 的估算一致（JSON 整理 5–7 h + 工具与单测 7–9 h）。</p>
+
+  <div class="tbl-scroll">
+    <table>
+      <colgroup><col style="width:10%"><col style="width:16%"><col style="width:40%"><col style="width:34%"></colgroup>
+      <thead><tr><th>段</th><th>时长</th><th>做什么</th><th>段末必须存在</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>4 h</td><td>手写 8–10 角色 JSON + 8–10 武器 JSON；写 FactCatalog 与它的校验单测（含 3 条负向用例）</td><td>一份能加载、能报错的 catalog；错误的 JSON 会被指名道姓地拒绝</td></tr>
+        <tr><td><b>2</b></td><td>3 h</td><td>FactWriter + <code>/admin/ingest</code> 接线 + <code>ingest_job</code> 台账；跑两次验幂等</td><td>库里有 8–10 角色 + 关系边；第二次跑行数不变</td></tr>
+        <tr><td><b>3</b></td><td>3 h</td><td>EntityRepository + 改造 EntityLookupService；BuildCalculator + 单测</td><td>「水神什么元素」的答案来自库；15307/786/138.2 三个断言绿</td></tr>
+        <tr><td><b>4</b></td><td>4 h</td><td>SqlContractTest：Testcontainers 起 pgvector 1.0.0-pg19，10 条假 chunk，四个断言</td><td>迭代扫描 / 区间右开 / NULL 上界 / RRF 零分 四条全绿</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 坑 ============ -->
+<section id="traps">
+  <h2>五个坑，前两个必须在本周解决</h2>
+
+  <div class="tbl-scroll">
+    <table>
+      <colgroup><col style="width:8%"><col style="width:28%"><col style="width:64%"></colgroup>
+      <thead><tr><th>级别</th><th>位置</th><th>说明与改法</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="st st-del">必改</span></td>
+          <td><code>KbProperties.dataDirs()</code> 没有 <code>weapons</code></td>
+          <td>现在只返回 <code>characters</code> 与 <code>guides</code>。W2 你要写 <code>data/weapons/*.json</code>，但扫描器根本不会看这个目录——<b>文件写了也不会入库，且不报错</b>。改成 yml 三项可配，默认 <code>[data/characters, data/weapons, data/guides]</code>。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-del">必改</span></td>
+          <td>方案 §4.2.1 的 build_calculator 公式 vs 武器 JSON schema</td>
+          <td>公式写的是 <code>ATK = (角色atk90 + 武器atk90 + 武器固定攻击) × (1 + 武器攻击%)</code>，但武器 JSON 里只有 <code>atk90</code>、<code>subStat</code>、<code>subStatValue</code> 三个数，<b>「武器固定攻击」和「武器攻击%」没有对应字段</b>。一旦你写一把副属性为 <code>ATK_PCT</code> 的武器，这两个量到底取什么就没有定义。二选一：<b>(a)</b> P0 简化为 <code>ATK = 角色atk90 + 武器atk90</code>，并规定 <code>subStat</code> 只影响暴击类/精通/充能，不影响白值；<b>(b)</b> 在武器 JSON 里加 <code>statMods: {hpFlat, hpPct, atkFlat, atkPct, defFlat, defPct}</code>，允许空。建议选 (a)——8–10 把武器手写一遍，你会立刻知道自己需不需要 (b)。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-mod">该改</span></td>
+          <td><code>application.yml</code> 的 <code>spring.ai.model.chat</code></td>
+          <td>仍未指定。W2 若只在 <code>RuleBasedAgentPort</code> 里调 calculator，不会触发；但只要你试一次 <code>ChatClient</code> 就会撞上。<b>现在补一行 <code>spring.ai.model.chat: openai</code></b>，一秒钟的事。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-mod">该改</span></td>
+          <td>Testcontainers 与 <code>CREATE EXTENSION vector</code></td>
+          <td>测试容器里 Flyway 会把 V001 跑一遍，其中的 <code>CREATE EXTENSION</code> 要求容器角色有权限。用 <code>pgvector/pgvector:1.0.0-pg19</code> 时 <code>POSTGRES_USER</code> 即超级用户，通常没问题；但<b>如果你在测试里关掉 Flyway 自己建表，就必须手动 <code>CREATE EXTENSION IF NOT EXISTS vector;</code> 且确保连的是目标库</b>，否则报 <code>type "vector" does not exist</code>。</td>
+        </tr>
+        <tr>
+          <td><span class="st st-mod">该改</span></td>
+          <td><code>KbApplication</code> 的「三个启动类」注释</td>
+          <td>与事实不符（kb-ingest 里 0 行 Java）。W2 可以顺手改成「W1–W2 只有 kb-app 一个启动类」，免得自己下次又去找那两个不存在的类。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>一条判据：什么时候算 W2 真的结束了</h3>
+  <p class="small muted" style="margin-bottom:0;">
+    把数据库 <code>drop database genshin_kb</code> 再 <code>create database</code>，从零启动应用、只调一次 <code>/admin/ingest</code>，
+    然后问「90 级芙宁娜带专武的基础生命值是多少」——必须答出 <b>15307</b> 且能说出数据来自哪个 JSON。
+    这条链路跑通，W2 就结束了；跑不通，说明还有一层是手动接的。
+  </p>
+</section>
+
+<footer>
+  验收项 24 个 · 新增类 5 个 · 改造文件 3 处 · 预算 14 小时 · 不需要 Ollama 与 LLM。<br>
+  勾选状态只存在当前页面，刷新即清空；正式记录建议同步到方案 §14.1 的表格里。
+</footer>
+
+</div>
+
+<script>
+(function(){
+  try{
+    var boxes = document.querySelectorAll('.chk input[type="checkbox"]');
+    var done = document.getElementById('done');
+    var total = document.getElementById('total');
+    var fill = document.querySelector('#prog .fill');
+    if(!boxes.length || !done || !total || !fill){ return; }
+    total.textContent = String(boxes.length);
+    function sync(){
+      var n = 0;
+      for(var i=0;i<boxes.length;i++){ if(boxes[i].checked){ n++; } }
+      done.textContent = String(n);
+      fill.style.width = (n / boxes.length * 100) + '%';
+    }
+    for(var i=0;i<boxes.length;i++){ boxes[i].addEventListener('change', sync); }
+    sync();
+  }catch(e){ /* 静态清单仍可阅读 */ }
+})();
+</script>
+</body>
+</html>

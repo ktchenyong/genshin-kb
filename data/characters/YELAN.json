@@ -1,0 +1,23 @@
+{
+  "code": "YELAN",
+  "name": "夜兰",
+  "aliases": ["夜兰"],
+  "element": "HYDRO",
+  "weaponType": "BOW",
+  "rarity": 5,
+  "versionFrom": "2.7",
+  "versionTo": null,
+  "baseStats": {"hp90": 14450, "atk90": 244, "def90": 548},
+  "talents": {
+    "normal": "普通攻击·潜形隐曜弓",
+    "skill": "萦络纵命索",
+    "burst": "渊图玲珑骰",
+    "mechanism": "元素战技可点按或长按，蹑云逐月式高速移动并标记命中敌人；元素爆发生成玄掷玲珑，随场上角色普攻进行协同水元素攻击，伤害基于夜兰生命值上限；队伍元素类型越多，生命值上限提升越高"
+  },
+  "constellations": [
+    {"level": 1, "name": "与谋者，以局入局", "effect": "萦络纵命索的可使用次数增加1次"},
+    {"level": 2, "name": "入彀者，多多益善", "effect": "玄掷玲珑协同攻击时额外发射一枚水箭，造成相当于夜兰生命值上限14%的水元素伤害，每1.8秒至多触发一次"}
+  ],
+  "signatureWeapon": "AQUA_SIMULACRA",
+  "sourceNote": "本人依据游戏内角色资料与米游社观测枢整理，非商业学习用途"
+}

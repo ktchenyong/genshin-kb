@@ -1,0 +1,12 @@
+{
+  "code": "MISTSPLITTER_IN_VERTIGO",
+  "name": "磐岩结绿",
+  "aliases": ["磐岩结绿", "绿剑", "班尼特五星武器"],
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "1.5",
+  "versionTo": null,
+  "stats90": {"atk90": 542, "subStat": "CRIT_RATE", "subStatValue": 44.1},
+  "passive": "护国的无垢之心：生命值提升20%，并基于装备者生命值上限的1.2%获得攻击力加成",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

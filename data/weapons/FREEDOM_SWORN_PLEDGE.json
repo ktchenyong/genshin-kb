@@ -1,0 +1,12 @@
+{
+  "code": "FREEDOM_SWORN_PLEDGE",
+  "name": "苍古自由之誓",
+  "aliases": ["苍古自由之誓", "万叶专武", "苍古"],
+  "weaponType": "SWORD",
+  "rarity": 5,
+  "versionFrom": "1.6",
+  "versionTo": null,
+  "stats90": {"atk90": 608, "subStat": "EM", "subStatValue": 198},
+  "passive": "抗争的践行之歌：造成的伤害提升10%，触发元素反应获得奋起之符，两层时消耗并触发全队普攻/重击/下落攻击伤害提高16%、攻击力提升20%，持续12秒",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}

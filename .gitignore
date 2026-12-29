@@ -15,6 +15,9 @@ out/
 .env
 *.log
 
+# 本地预览截图与报告
+_shots/
+
 # 操作系统文件
 .DS_Store
 Thumbs.db

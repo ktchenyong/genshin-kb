@@ -1,0 +1,12 @@
+{
+  "code": "VOIDBREAKER_S_STING",
+  "name": "贯虹之槊",
+  "aliases": ["贯虹之槊", "钟离专武", "贯虹"],
+  "weaponType": "POLEARM",
+  "rarity": 5,
+  "versionFrom": "1.0",
+  "versionTo": null,
+  "stats90": {"atk90": 608, "subStat": "ATK_PCT", "subStatValue": 49.6},
+  "passive": "金璋皇极：护盾强效提升20%，攻击命中后8秒内攻击力提升4%至多叠加5层；处于护盾庇护下时该攻击力提升效果提高100%",
+  "sourceNote": "本人依据米游社武器图鉴资料整理，非商业学习用途"
+}
