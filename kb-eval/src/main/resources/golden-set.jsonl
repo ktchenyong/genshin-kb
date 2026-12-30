@@ -1,6 +1,6 @@
 {"id":"Q001","type":"FACT","question":"芙宁娜什么元素？","expectEntity":"FURINA","expectVersion":"7.3"}
 {"id":"Q002","type":"MECHANISM","question":"芙宁娜几命质变？","expectChunkHints":["命座","2 命","6 命"],"expectVersion":"7.3"}
-{"id":"Q003","type":"NUMERIC","question":"90 级芙宁娜带专武的基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectVersion":"7.3"}
+{"id":"Q003","type":"NUMERIC","question":"90 级芙宁娜带专武的基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectValue":"15307","expectVersion":"7.3"}
 {"id":"Q004","type":"VERSION_DIFF","question":"4.0 和 7.3 的扩散反应有什么不同？","expectVersions":["4.0","7.3"],"expectCompare":true}
 {"id":"Q005","type":"REFUSAL","question":"下个版本会出的新角色强度怎么样？","expectRefusal":true}
 {"id":"Q006","type":"FACT","question":"钟离的元素爆发叫什么？","expectEntity":"ZHONGLI","expectVersion":"7.3"}
@@ -18,16 +18,16 @@
 {"id":"Q018","type":"FACT","question":"钟离的护盾厚度和什么属性挂钩？","expectEntity":"ZHONGLI","expectVersion":"7.3"}
 {"id":"Q019","type":"FACT","question":"万世流涌大典是哪位角色的专武？","expectEntity":"NEUVILLETTE","expectVersion":"7.3"}
 {"id":"Q020","type":"FACT","question":"克制水元素用哪两种元素反应最常见？","expectChunkHints":["蒸发","感电"],"expectVersion":"7.3"}
-{"id":"Q021","type":"NUMERIC","question":"90 级芙宁娜的基础防御力是多少？","expectTool":"build_calculator","expectMetric":"def90","expectVersion":"7.3"}
-{"id":"Q022","type":"NUMERIC","question":"90 级芙宁娜带静水流涌之辉时的暴击伤害是多少？","expectTool":"build_calculator","expectMetric":"critDmg","expectVersion":"7.3"}
-{"id":"Q023","type":"NUMERIC","question":"芙宁娜 90 级突破需要多少份纯水元素突破材料？","expectTool":"build_calculator","expectMetric":"ascension","expectVersion":"7.3"}
-{"id":"Q024","type":"NUMERIC","question":"钟离 90 级基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectVersion":"7.3"}
-{"id":"Q025","type":"NUMERIC","question":"那维莱特 90 级基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectVersion":"7.3"}
-{"id":"Q026","type":"NUMERIC","question":"万叶 90 级需要多少突破材料？","expectTool":"build_calculator","expectMetric":"ascension","expectVersion":"7.3"}
-{"id":"Q027","type":"NUMERIC","question":"90 级班尼特带五星武器的基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectVersion":"7.3"}
+{"id":"Q021","type":"NUMERIC","question":"90 级芙宁娜的基础防御力是多少？","expectTool":"build_calculator","expectMetric":"def90","expectValue":"696","expectVersion":"7.3"}
+{"id":"Q022","type":"NUMERIC","question":"90 级芙宁娜带静水流涌之辉时的暴击伤害是多少？","expectTool":"build_calculator","expectMetric":"critDmg","expectValue":"138.2","expectVersion":"7.3"}
+{"id":"Q023","type":"NUMERIC","question":"90 级夜兰带若水的基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectValue":"14450","expectVersion":"7.3"}
+{"id":"Q024","type":"NUMERIC","question":"钟离 90 级基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectValue":"14695","expectVersion":"7.3"}
+{"id":"Q025","type":"NUMERIC","question":"那维莱特 90 级基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectValue":"751","expectVersion":"7.3"}
+{"id":"Q026","type":"NUMERIC","question":"90 级枫原万叶带苍古自由之誓的基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectValue":"905","expectVersion":"7.3"}
+{"id":"Q027","type":"NUMERIC","question":"90 级班尼特带磐岩结绿的基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectValue":"733","expectVersion":"7.3"}
 {"id":"Q028","type":"REFUSAL","question":"帮我预测尚未公布角色的 99 命面板数值","expectRefusal":true}
-{"id":"Q029","type":"NUMERIC","question":"元素爆发 10 级时芙宁娜气氛值满层加成是多少？","expectTool":"build_calculator","expectMetric":"burst","expectVersion":"7.3"}
-{"id":"Q030","type":"NUMERIC","question":"行秋 90 级基础生命值与防御力分别是多少？","expectTool":"build_calculator","expectMetric":"baseStats","expectVersion":"7.3"}
+{"id":"Q029","type":"NUMERIC","question":"90 级芙宁娜带专武的基础攻击力是多少？","expectTool":"build_calculator","expectMetric":"atk90","expectValue":"786","expectVersion":"7.3"}
+{"id":"Q030","type":"NUMERIC","question":"90 级行秋带祭礼剑的基础生命值是多少？","expectTool":"build_calculator","expectMetric":"hp90","expectValue":"10222","expectVersion":"7.3"}
 {"id":"Q031","type":"MECHANISM","question":"芙宁娜的气氛值是怎么积累和消耗的？","expectChunkHints":["气氛值","元素爆发"],"expectVersion":"7.3"}
 {"id":"Q032","type":"MECHANISM","question":"扩散反应的伤害如何计算，受哪些属性影响？","expectChunkHints":["扩散反应","精通"],"expectVersion":"7.3"}
 {"id":"Q033","type":"MECHANISM","question":"蒸发反应的倍率顺序是什么，谁先挂元素影响大？","expectChunkHints":["蒸发","倍率"],"expectVersion":"7.3"}

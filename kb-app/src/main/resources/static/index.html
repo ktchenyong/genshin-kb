@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <!-- 零构建单页折中方案：允许内联脚本，但收紧外链、连接目标与表单提交范围 -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>原神知识库 · Agent 问答演示</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --border: #dce3e0;
+      --text: #1d2724;
+      --muted: #5d6b66;
+      --accent: #276e66;
+      --accent-hover: #1f5a53;
+      --accent-text: #ffffff;
+      --danger: #a63b32;
+      --danger-bg: #fdf1ef;
+      --tag-bg: #e9f1ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141917;
+        --surface: #1c2320;
+        --border: #2e3935;
+        --text: #e8efec;
+        --muted: #a1b0aa;
+        --accent: #4ba89c;
+        --accent-hover: #5cbcb0;
+        --accent-text: #101816;
+        --danger: #e48a80;
+        --danger-bg: #33201d;
+        --tag-bg: #25332f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.65 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px 48px; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+    .sub { margin: 0; color: var(--muted); font-size: 13px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1 1 320px;
+      min-width: 0;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    input[type="text"]:focus-visible, button:focus-visible, .chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .version-field { flex: 0 0 108px; }
+    .version-field input { width: 100%; text-align: center; }
+    button {
+      padding: 11px 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms ease, transform 100ms ease;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    button.secondary:hover:not(:disabled) { background: var(--tag-bg); }
+    .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip {
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font: 12px/1.5 inherit;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--tag-bg); color: var(--text); }
+    .status { margin-top: 12px; min-height: 20px; font-size: 12px; color: var(--muted); }
+    .error { margin-top: 12px; padding: 10px 13px; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: 13px; }
+    .error[hidden] { display: none; }
+    section.result { margin-top: 20px; }
+    .section-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    #out { white-space: pre-wrap; word-break: break-word; min-height: 64px; }
+    #out.placeholder { color: var(--muted); }
+    #cites { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+    #cites li { font-size: 13px; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+    .cite-id { color: var(--accent); font-weight: 600; flex: 0 0 auto; }
+    .cite-meta { color: var(--muted); font-size: 12px; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    @media (max-width: 560px) {
+      .wrap { padding: 20px 14px 36px; }
+      .version-field { flex: 1 1 96px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>原神知识库 · Agent 问答</h1>
+      <p class="sub">事实与语义双轨 · 版本感知检索 · 回答附来源引用；未公布内容直接拒答</p>
+    </header>
+
+    <div class="panel">
+      <form id="ask-form" novalidate>
+        <label for="q">问题</label>
+        <div class="row">
+          <input id="q" type="text" autocomplete="off" placeholder="例如：芙宁娜几命质变？" maxlength="500">
+          <div class="version-field">
+            <input id="ver" type="text" value="7.3" aria-label="游戏版本，两段格式如 7.3" placeholder="7.3" maxlength="12">
+          </div>
+          <button id="send" type="submit">发送</button>
+          <button id="stop" class="secondary" type="button" hidden>停止</button>
+        </div>
+      </form>
+      <div class="examples" aria-label="示例问题">
+        <button class="chip" type="button" data-q="芙宁娜几命质变？">芙宁娜几命质变？</button>
+        <button class="chip" type="button" data-q="90 级芙宁娜带专武的基础生命值是多少？">90 级基础生命值</button>
+        <button class="chip" type="button" data-q="4.0 和 7.3 的扩散反应有什么不同？">跨版本机制对比</button>
+        <button class="chip" type="button" data-q="下个版本会出的新角色强度怎么样？">越界拒答示例</button>
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+      <div id="error" class="error" role="alert" hidden></div>
+    </div>
+
+    <section class="panel result">
+      <h2 class="section-title">回答</h2>
+      <div id="out" class="placeholder" aria-live="polite">输入问题后点击发送，答案将在此流式显示。</div>
+      <h2 class="section-title" style="margin-top: 18px;">引用来源</h2>
+      <ul id="cites"></ul>
+    </section>
+
+    <footer>
+      全部语料为手写整理，非官方资料；数值以 90 级基础面板为准，不含圣遗物与战斗内增益。<br>
+      本项目仅供个人学习展示，不涉及版权素材分发。
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('ask-form');
+    const qInput = document.getElementById('q');
+    const verInput = document.getElementById('ver');
+    const sendBtn = document.getElementById('send');
+    const stopBtn = document.getElementById('stop');
+    const outEl = document.getElementById('out');
+    const citesEl = document.getElementById('cites');
+    const statusEl = document.getElementById('status');
+    const errorEl = document.getElementById('error');
+    let controller = null;
+    let sawEvent = false;
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    }
+
+    function clearError() {
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+    }
+
+    function setBusy(busy) {
+      sendBtn.disabled = busy;
+      stopBtn.hidden = !busy;
+    }
+
+    function appendCitation(p) {
+      const li = document.createElement('li');
+      const id = document.createElement('span');
+      id.className = 'cite-id';
+      id.textContent = '[' + p.id + ']';
+      const title = document.createElement('span');
+      title.textContent = p.title;
+      const meta = document.createElement('span');
+      meta.className = 'cite-meta';
+      meta.textContent = [p.version, p.sourceFile].filter(Boolean).join(' · ');
+      li.append(id, title, meta);
+      citesEl.appendChild(li);
+    }
+
+    function handleBlock(block) {
+      const lines = block.split('\n').map(l => l.trimEnd());
+      // SSE 规范允许冒号后 0 或 1 个空格；Spring SseEmitter 输出的是 event:meta（无空格）
+      const evLine = lines.find(l => /^event:\s*/.test(l));
+      const dataLines = lines.filter(l => /^data:\s*/.test(l));
+      if (!evLine || !dataLines.length) return;
+      const ev = evLine.replace(/^event:\s*/, '').trim();
+      let p;
+      try {
+        p = JSON.parse(dataLines.map(l => l.replace(/^data:\s*/, '')).join('\n'));
+      } catch (_) {
+        return;
+      }
+      sawEvent = true;
+      if (ev === 'meta') {
+        statusEl.textContent = '生效版本 ' + p.gameVersion + ' · trace ' + String(p.traceId || '').slice(0, 8);
+      } else if (ev === 'delta') {
+        outEl.textContent += p.text || '';
+      } else if (ev === 'citation') {
+        appendCitation(p);
+      } else if (ev === 'done') {
+        statusEl.textContent = (statusEl.textContent || '已完成') + ' · ' + (p.latencyMs || 0) + ' ms';
+      }
+    }
+
+    async function ask() {
+      clearError();
+      const question = qInput.value.trim();
+      const version = verInput.value.trim();
+      if (!question) {
+        showError('请输入问题。');
+        qInput.focus();
+        return;
+      }
+      if (question.length > 500) {
+        showError('问题过长，请控制在 500 字以内。');
+        return;
+      }
+      if (version && !/^\d+\.\d+$/.test(version)) {
+        showError('版本格式应为两段数字，例如 7.3 或 4.0。');
+        verInput.focus();
+        return;
+      }
+      const body = { question: question };
+      if (version) body.version = version;
+
+      outEl.classList.remove('placeholder');
+      outEl.textContent = '';
+      citesEl.replaceChildren();
+      sawEvent = false;
+      statusEl.textContent = '检索中…';
+      setBusy(true);
+      controller = new AbortController();
+
+      try {
+        const res = await fetch('/api/v1/chat/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          let detail = 'HTTP ' + res.status;
+          try {
+            const payload = await res.json();
+            if (payload && payload.error) detail += ' · ' + payload.error;
+          } catch (_) {}
+          throw new Error(detail);
+        }
+        if (!res.body) throw new Error('当前浏览器不支持流式读取');
+
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf = (buf + dec.decode(value, { stream: true })).replace(/\r\n/g, '\n');
+          const parts = buf.split('\n\n');
+          buf = parts.pop(); // 关键：保留最后一个不完整事件块，绝不丢跨包的半个事件
+          parts.forEach(handleBlock);
+        }
+        buf = (buf + dec.decode()).replace(/\r\n/g, '\n'); // flush 解码器尾部
+        if (buf.trim()) handleBlock(buf.trim());
+        if (!outEl.textContent.trim()) {
+          showError(sawEvent
+                  ? '检索未返回正文，请稍后重试。'
+                  : '未识别到流式响应事件，请确认前端与服务端为同一版本后重试。');
+          statusEl.textContent = '';
+        }
+      } catch (e) {
+        if (e.name === 'AbortError') {
+          statusEl.textContent = '已停止';
+        } else {
+          showError('请求失败：' + e.message);
+          statusEl.textContent = '';
+        }
+      } finally {
+        controller = null;
+        setBusy(false);
+      }
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      ask();
+    });
+    stopBtn.addEventListener('click', () => {
+      if (controller) controller.abort();
+    });
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        qInput.value = chip.dataset.q;
+        qInput.focus();
+        ask();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -2,6 +2,8 @@ package com.genshin.kb.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /** 对应 application.yml 的 app.kb.* */
@@ -24,7 +26,9 @@ public record KbProperties(
     public record Agent(int maxToolCalls, int maxTokens, long timeoutMs) {
     }
 
+    /** 兼容项目根与 kb-app 模块两种工作目录 */
     public List<String> dataDirs() {
-        return List.of("data/characters", "data/guides");
+        String prefix = Files.isDirectory(Path.of("data/guides")) ? "data/" : "../data/";
+        return List.of(prefix + "characters", prefix + "weapons", prefix + "guides");
     }
 }

@@ -294,12 +294,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
 │   └── golden-set.jsonl          # W1 半天写的 50 条评测题
 ├── kb-app/                       # ① 在线服务（同时也是其他两模块的共享库）
 │   └── src/main/java/com/genshin/kb/
-│       ├── api/                  # Controller / SSE / Advice
+│       ├── web/                  # Controller / SSE / 异常 Advice（零 SQL）
 │       ├── agent/                # AgentPort、ChatClientAgentAdapter、Tools、Guardrail
-│       ├── retrieval/            # HybridRetriever、ChineseTokenizer、RRF、Rerank
-│       ├── domain/               # 实体、值对象、Repository 接口
-│       ├── infra/                # JPA、JdbcTemplate、Redis、RabbitMQ 配置
-│       ├── ingest/               # P0 同步入库 IndexingService（P1 供 kb-ingest 复用）
+│       ├── retrieval/            # HybridSearchService、ChineseTokenizer、RRF、EmbeddingPort（零 SQL）
+│       ├── domain/               # 实体、值对象、确定性工具；domain/repository/ 持久化端口（零 JDBC）
+│       ├── infra/persistence/    # Jdbc*Repository + PgSqlSupport：PG 原生 SQL 唯一落点
+│       ├── ingest/               # P0 同步入库 IndexingService（切块、脏检查、事务编排，零 SQL）
 │       └── config/               # 模型、限流；P1 再启 XXL-JOB 执行器
 │   └── src/main/resources/static/index.html   # W4 单页前端 Demo
 ├── kb-ingest/                    # ② 独立 ETL 启动（依赖 kb-app，P1 启用）
@@ -307,6 +307,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
 ├── kb-eval/                      # ③ 评测启动（依赖 kb-app）
 │   └── .../eval/                 # GoldenSetLoader、RecallEvaluator、AnswerEvaluator
 └── deploy/                       # Dockerfile、compose.yaml、CI 流水线</code></pre>
+<div class="callout ok"><strong>SQL 执行分层红线（等价于传统 Mapper 层）</strong>：<code>web → service/domain → domain/repository 接口 → infra/persistence Jdbc*Repository → PostgreSQL</code>。<strong>SQL 只允许出现在 <code>infra/persistence</code></strong>，Service 只依赖 Repository 接口；不用 Spring AI VectorStore / JPA 自动生成 SQL 是为了守住 §7.1 的 HNSW 裸 <code>LIMIT</code> 下推、<code>createArrayOf("text", …)</code> 原生数组绑定与 <code>int4range</code> 版本过滤，<strong>不是不分层的理由</strong>。持久层实现承担 PG 类型适配（<code>::vector</code>、<code>::text[]</code>、<code>kb_or_agg</code>），RRF 融合、版本语义、脏检查与事务边界留在 Service。</div>
 <p><strong>依赖方向与 P0 运行形态</strong>：<code>kb-ingest → kb-app</code>、<code>kb-eval → kb-app</code>。<code>kb-app</code> 内的 domain / retrieval / agent / ingest 包就是事实上的共享内核，<strong>P0 只启动 <code>kb-app</code> 一个进程</strong>，同步入库逻辑 <code>IndexingService.replaceBySourceFile()</code> 直接放在 <code>kb-app</code>；P1 再让 <code>kb-ingest</code> 复用同一服务接入 MQ 消费者。三个启动类各自用 <code>@SpringBootApplication(scanBasePackages = ...)</code> 精确控制组件扫描，避免 <code>kb-ingest</code> 启动时误加载 Web 层。</p>
 <h3>4.2 手写角色 JSON 样例（这就是核心竞争力）</h3>
 <pre><code>{

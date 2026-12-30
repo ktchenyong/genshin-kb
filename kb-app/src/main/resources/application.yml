@@ -11,6 +11,15 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:genshin_dev}
     driver-class-name: org.postgresql.Driver
     hikari:
+      pool-name: genshin-kb
+      maximum-pool-size: 20          # 单实例 10–20 足够；PG 每连接一个进程，别按 Tomcat 线程数放大
+      minimum-idle: 5
+      connection-timeout: 3000       # 拿不到连接 3s 快速失败，避免请求线程堆积到 30s
+      validation-timeout: 1000
+      idle-timeout: 300000
+      max-lifetime: 1800000          # 小于 PG / 网络设备对空闲连接的回收时间
+      keepalive-time: 120000
+      leak-detection-threshold: 5000 # 连接借出超过 5s 未归还打告警日志
       # 连接池对每条连接生效，避免 autocommit 下 SET LOCAL 被静默忽略（§7.3）
       connection-init-sql: SET hnsw.iterative_scan = relaxed_order
   flyway:
@@ -39,6 +48,20 @@ app:
     tokenizer:
       user-dict: classpath:dict/genshin.dict
       stop-words: classpath:dict/stop_words.txt
+    embedding:
+      # 本地默认 ollama(bge-m3 1024 维)；云端部署由 docker-compose 注入 KB_EMBEDDING_PROVIDER=qwen；
+      # 单测与离线评测可切 token-hash（确定性测试向量）
+      provider: ${KB_EMBEDDING_PROVIDER:ollama}
+      ollama:
+        base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+        model: bge-m3
+      qwen:
+        # 阿里云百炼 OpenAI 兼容端点；text-embedding-v4 默认 1024 维，与 vector(1024) 对齐
+        base-url: ${QWEN_EMBEDDING_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+        model: ${QWEN_EMBEDDING_MODEL:text-embedding-v4}
+        # 密钥只走环境变量，不入代码/配置/镜像；未配置时 provider=qwen 启动即 fail-fast
+        api-key: ${QWEN-EMBEDING-KEY:}
+        batch-size: 10
     retrieval:
       vector-top-k: 20
       bm25-top-k: 20
@@ -48,3 +71,8 @@ app:
       max-tool-calls: 4
       max-tokens: 4096
       timeout-ms: 15000
+    security:
+      # 管理端点 /api/v1/admin/** 的 Bearer Token，未配置时 fail-closed（禁止公网裸奔）
+      admin-token: ${KB_ADMIN_TOKEN:}
+      # /api/v1/chat/stream 单实例每客户端每分钟请求上限（§9.1）
+      rate-limit-per-minute: ${KB_RATE_LIMIT_PER_MINUTE:30}

@@ -1,0 +1,13 @@
+.env
+/.env
+/.env.example
+/docker-compose.yml
+.git
+.gitignore
+.idea
+.workbuddy
+_shots
+**/target
+**/*.log
+/README.md
+/genshin-*.html

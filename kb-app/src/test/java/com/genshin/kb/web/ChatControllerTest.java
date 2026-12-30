@@ -46,6 +46,7 @@ class ChatControllerTest {
                 .andReturn();
         String body = result.getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(body).contains("event:meta", "event:delta", "event:citation", "event:done");
+        assertThat(body.split("event:delta", -1).length - 1).as("delta 应分块推送以呈现流式效果").isGreaterThan(1);
         assertThat(body).contains("芙宁娜是水元素", "\"gameVersion\":\"7.3\"");
     }
 

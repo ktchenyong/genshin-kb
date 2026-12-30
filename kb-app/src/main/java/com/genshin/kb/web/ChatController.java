@@ -18,11 +18,17 @@ import java.util.UUID;
 
 /**
  * SSE 流式问答端点（§9.1 / §9.2）：推送 meta / delta / citation / done 四类事件。
- * W1 由 RuleBasedAgentPort 同步产出文本并一次发完；W4 接流式模型与真正的引用装配。
+ * 当前无生成 LLM：确定性答案一次算出后按块推送 delta（打字机观感，总耗时受上限保护）；
+ * 后续接流式生成模型时改为逐 token 转发，前端协议不变。
  */
 @RestController
 @RequestMapping("/api/v1")
 public class ChatController {
+    /** 每次 delta 推送的字符数与间隔；超长答案自动放大块长，保证事件数 ≤ MAX_DELTA_EVENTS */
+    private static final int DELTA_CHUNK_CHARS = 8;
+    private static final int DELTA_CHUNK_DELAY_MS = 18;
+    private static final int MAX_DELTA_EVENTS = 120;
+
     private final ChatService chatService;
 
     public ChatController(ChatService chatService) {
@@ -39,19 +45,43 @@ public class ChatController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
 
+        long started = System.currentTimeMillis();
         String traceId = UUID.randomUUID().toString();
         SseEmitter emitter = new SseEmitter(15_000L);
+        String text = response.text() == null ? "" : response.text();
+        int chunkSize = Math.max(DELTA_CHUNK_CHARS,
+                (text.length() + MAX_DELTA_EVENTS - 1) / MAX_DELTA_EVENTS);
         try {
             emitter.send(SseEmitter.event().name("meta")
                     .data(Map.of("traceId", traceId, "sessionId", traceId, "gameVersion", response.gameVersion())));
-            emitter.send(SseEmitter.event().name("delta")
-                    .data(Map.of("text", response.text())));
-            emitter.send(SseEmitter.event().name("citation")
-                    .data(Map.of("id", 1, "title", "W1 占位回答（无检索）", "version", response.gameVersion())));
+            for (int i = 0; i < text.length(); i += chunkSize) {
+                emitter.send(SseEmitter.event().name("delta")
+                        .data(Map.of("text", text.substring(i, Math.min(i + chunkSize, text.length())))));
+                if (i + chunkSize < text.length()) {
+                    Thread.sleep(DELTA_CHUNK_DELAY_MS);
+                }
+            }
+            List<Integer> citationIds = new java.util.ArrayList<>();
+            if (response.sources().isEmpty()) {
+                emitter.send(SseEmitter.event().name("citation")
+                        .data(Map.of("id", 1, "title", "确定性工具结果（无检索片段）", "version", response.gameVersion())));
+                citationIds.add(1);
+            } else {
+                for (var c : response.sources()) {
+                    emitter.send(SseEmitter.event().name("citation")
+                            .data(Map.of("id", c.id(), "title", c.title(), "version", c.version(),
+                                    "sourceFile", c.sourceFile())));
+                    citationIds.add(c.id());
+                }
+            }
             emitter.send(SseEmitter.event().name("done")
-                    .data(Map.of("answerId", traceId, "citations", List.of(1), "latencyMs", 0)));
+                    .data(Map.of("answerId", traceId, "citations", citationIds,
+                            "latencyMs", System.currentTimeMillis() - started)));
             emitter.complete();
         } catch (IOException e) {
+            emitter.completeWithError(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             emitter.completeWithError(e);
         }
         return emitter;

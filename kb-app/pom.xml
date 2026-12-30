@@ -73,6 +73,8 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <mainClass>com.genshin.kb.KbApplication</mainClass>
+                    <!-- 多模块必需：保留普通 jar 供 kb-eval 依赖，可执行 fat jar 输出为 *-exec.jar -->
+                    <classifier>exec</classifier>
                 </configuration>
             </plugin>
         </plugins>

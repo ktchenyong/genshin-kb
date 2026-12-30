@@ -1,0 +1,64 @@
+# W4 单机部署编排：2核2G ECS 适用
+# 使用前复制 .env.example 为 .env 并填写 QWEN-EMBEDING-KEY / PG_PASSWORD / KB_ADMIN_TOKEN
+# PostgreSQL 仅 Docker 内网可达，不映射 5432 到宿主机；8081 由宿主机反代 80/443 + TLS
+
+name: genshin-kb
+
+services:
+  genshin-pg:
+    image: pgvector/pgvector:1.0.0-pg18
+    container_name: genshin-pg
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      POSTGRES_DB: ${PG_DB:-genshin_kb}
+      POSTGRES_USER: ${PG_USER:-genshin}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?请在 .env 中设置 PG_PASSWORD}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=30
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-genshin} -d ${PG_DB:-genshin_kb}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 500m
+
+  kb-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: genshin-kb:0.1
+    container_name: genshin-kb-app
+    restart: unless-stopped
+    # env_file 原样注入 .env 中的 QWEN-EMBEDING-KEY 与 KB_ADMIN_TOKEN（含连字符的变量名）
+    env_file:
+      - path: .env
+        required: true
+    depends_on:
+      genshin-pg:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8081}:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://genshin-pg:5432/${PG_DB:-genshin_kb}
+      SPRING_DATASOURCE_USERNAME: ${PG_USER:-genshin}
+      SPRING_DATASOURCE_PASSWORD: ${PG_PASSWORD:?请在 .env 中设置 PG_PASSWORD}
+      KB_EMBEDDING_PROVIDER: qwen
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx640m}
+      TZ: Asia/Shanghai
+    mem_limit: 1000m
+
+volumes:
+  pgdata:

@@ -208,6 +208,28 @@ public final class FactCatalog {
     }
 
     /** [versionFrom, versionTo) 右开；versionTo=null 表示至今有效，与 SQL version_range 一致。 */
+    /** 解析单份角色 JSON（供入库管线逐文件读取，沿用严格字段校验） */
+    public static CharacterFact characterFromJson(String json) {
+        try {
+            CharacterFact c = MAPPER.readValue(json, CharacterFact.class);
+            validateCharacter(c);
+            return c;
+        } catch (IOException e) {
+            throw new IllegalArgumentException("角色 JSON 解析失败", e);
+        }
+    }
+
+    /** 解析单份武器 JSON（供入库管线逐文件读取，沿用严格字段校验） */
+    public static WeaponFact weaponFromJson(String json) {
+        try {
+            WeaponFact w = MAPPER.readValue(json, WeaponFact.class);
+            validateWeapon(w);
+            return w;
+        } catch (IOException e) {
+            throw new IllegalArgumentException("武器 JSON 解析失败", e);
+        }
+    }
+
     public static boolean active(String versionFrom, String versionTo, int versionNum) {
         int from = VersionCodec.toNum(versionFrom);
         int to = versionTo == null ? Integer.MAX_VALUE : VersionCodec.toNum(versionTo);
