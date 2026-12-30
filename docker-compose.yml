@@ -42,7 +42,7 @@ services:
     image: genshin-kb:0.1
     container_name: genshin-kb-app
     restart: unless-stopped
-    # env_file 原样注入 .env 中的 QWEN-EMBEDING-KEY 与 KB_ADMIN_TOKEN（含连字符的变量名）
+    # env_file 注入 .env：QWEN-EMBEDING-KEY 为裸键名，继承宿主机同名环境变量（不写入文件）
     env_file:
       - path: .env
         required: true

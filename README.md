@@ -188,8 +188,10 @@ curl.exe -X POST "http://localhost:8081/api/v1/chat/stream" \
 
 ```bash
 # 1. 阿里云百炼控制台创建 API Key，ECS 安全组只放 80/443（调试临时开 8081）
+# 密钥不写入任何文件：在宿主机设置环境变量（Windows 用 $env:QWEN-EMBEDING-KEY="sk-..."）
+export QWEN-EMBEDING-KEY="sk-..."
 cp .env.example .env
-# 编辑 .env：填写 QWEN-EMBEDING-KEY / PG_PASSWORD / KB_ADMIN_TOKEN（.env 已 gitignore）
+# 编辑 .env：只填 PG_PASSWORD / KB_ADMIN_TOKEN（.env 已 gitignore）
 docker compose up -d --build
 
 # 2. 首次入库（云端 embedding 与本地 bge-m3 向量分布不同，必须先清库）
@@ -198,12 +200,11 @@ docker compose exec genshin-pg psql -U genshin -d genshin_kb \
 curl.exe -X POST "http://<ECS公网IP>:8081/api/v1/admin/ingest" -H "X-Admin-Token: <KB_ADMIN_TOKEN>"
 
 # 3. 复跑真实向量门禁（确认 162 chunk + Recall@8 / CITATION 均达标）
-KB_EMBEDDING_PROVIDER=qwen QWEN-EMBEDING-KEY=<key> \
-SPRING_DATASOURCE_PASSWORD=<PG_PASSWORD> \
+KB_EMBEDDING_PROVIDER=qwen SPRING_DATASOURCE_PASSWORD=<PG_PASSWORD> \
 mvn -pl kb-eval -am test '-Dtest=RealVectorEvaluatorTest' '-Dkb.eval.real=true' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
 
-要点：`QWEN-EMBEDING-KEY` 由 `env_file` 原样注入容器，Spring 侧 `QwenEmbeddingService` 直接读该环境变量，缺失即 fail-fast；PG 5432 **不映射宿主机端口**；本机保留 `KB_EMBEDDING_PROVIDER=ollama` 默认，不影响本地 bge-m3 数据与评测基线。
+要点：`.env.example` 中 `QWEN-EMBEDING-KEY` 为**裸键名**（无 `=`），Compose 的 `env_file` 会原样继承宿主机同名环境变量并注入容器；注意变量名含连字符，不能用 `${QWEN-EMBEDING-KEY}` 插值（会被解析为默认值 `EMBEDING-KEY`），也不能在 bash 里写 `QWEN-EMBEDING-KEY=sk-...` 赋值。Spring 侧 `QwenEmbeddingService` 直接读该环境变量，缺失即 fail-fast；PG 5432 **不映射宿主机端口**；本机保留 `KB_EMBEDDING_PROVIDER=ollama` 默认，不影响本地 bge-m3 数据与评测基线。
 
 ## 八、维护约定
 
