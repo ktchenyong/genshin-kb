@@ -26,8 +26,10 @@ services:
       - work_mem=4MB
       - -c
       - maintenance_work_mem=64MB
+    # PG18+ 要求挂载 /var/lib/postgresql（数据落在其 18/docker 子目录），
+    # 不能再挂旧的 /var/lib/postgresql/data，否则 docker-entrypoint 拒绝启动
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-genshin} -d ${PG_DB:-genshin_kb}"]
       interval: 5s
@@ -42,7 +44,7 @@ services:
     image: genshin-kb:0.1
     container_name: genshin-kb-app
     restart: unless-stopped
-    # env_file 注入 .env：QWEN-EMBEDING-KEY 为裸键名，继承宿主机同名环境变量（不写入文件）
+    # .env 提供 PG_PASSWORD / KB_ADMIN_TOKEN / QWEN_EMBEDING_KEY（下划线，bash 与 Compose 插值均合法）
     env_file:
       - path: .env
         required: true
@@ -56,6 +58,9 @@ services:
       SPRING_DATASOURCE_USERNAME: ${PG_USER:-genshin}
       SPRING_DATASOURCE_PASSWORD: ${PG_PASSWORD:?请在 .env 中设置 PG_PASSWORD}
       KB_EMBEDDING_PROVIDER: qwen
+      # 宿主机/.env 用下划线 QWEN_EMBEDING_KEY（bash export 与 Compose 插值均合法），
+      # 显式映射为容器内的 QWEN-EMBEDING-KEY，Java 侧读取名保持不变；缺失时 compose 直接 fail-fast
+      QWEN-EMBEDING-KEY: ${QWEN_EMBEDING_KEY:?请在 .env 或宿主机设置 QWEN_EMBEDING_KEY}
       JAVA_OPTS: ${JAVA_OPTS:--Xmx640m}
       TZ: Asia/Shanghai
     mem_limit: 1000m

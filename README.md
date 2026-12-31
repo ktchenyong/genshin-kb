@@ -188,10 +188,10 @@ curl.exe -X POST "http://localhost:8081/api/v1/chat/stream" \
 
 ```bash
 # 1. 阿里云百炼控制台创建 API Key，ECS 安全组只放 80/443（调试临时开 8081）
-# 密钥不写入任何文件：在宿主机设置环境变量（Windows 用 $env:QWEN-EMBEDING-KEY="sk-..."）
-export QWEN-EMBEDING-KEY="sk-..."
+# 宿主机/.env 用下划线名 QWEN_EMBEDING_KEY（bash export 与 Compose 插值均合法）
+export QWEN_EMBEDING_KEY="sk-..."       # 不写入文件时用此方式
 cp .env.example .env
-# 编辑 .env：只填 PG_PASSWORD / KB_ADMIN_TOKEN（.env 已 gitignore）
+# 或直接在 .env 中写 QWEN_EMBEDING_KEY=sk-...，并填 PG_PASSWORD / KB_ADMIN_TOKEN（.env 已 gitignore）
 docker compose up -d --build
 
 # 2. 首次入库（云端 embedding 与本地 bge-m3 向量分布不同，必须先清库）
@@ -204,7 +204,7 @@ KB_EMBEDDING_PROVIDER=qwen SPRING_DATASOURCE_PASSWORD=<PG_PASSWORD> \
 mvn -pl kb-eval -am test '-Dtest=RealVectorEvaluatorTest' '-Dkb.eval.real=true' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
 
-要点：`.env.example` 中 `QWEN-EMBEDING-KEY` 为**裸键名**（无 `=`），Compose 的 `env_file` 会原样继承宿主机同名环境变量并注入容器；注意变量名含连字符，不能用 `${QWEN-EMBEDING-KEY}` 插值（会被解析为默认值 `EMBEDING-KEY`），也不能在 bash 里写 `QWEN-EMBEDING-KEY=sk-...` 赋值。Spring 侧 `QwenEmbeddingService` 直接读该环境变量，缺失即 fail-fast；PG 5432 **不映射宿主机端口**；本机保留 `KB_EMBEDDING_PROVIDER=ollama` 默认，不影响本地 bge-m3 数据与评测基线。
+要点：宿主机与 `.env` 使用**下划线名 `QWEN_EMBEDING_KEY`**（bash `export` 与 Compose `${...}` 插值都只接受合法标识符；含连字符的 `QWEN-EMBEDING-KEY` 会被 bash 拒绝、被 Compose 误解析为默认值 `EMBEDING-KEY`），由 `docker-compose.yml` 显式映射为容器内的 `QWEN-EMBEDING-KEY`，Java 侧 `QwenEmbeddingService` 读取名不变，缺失时 compose 直接 fail-fast。PG 5432 **不映射宿主机端口**；PG18+ 卷挂载点必须为 `/var/lib/postgresql`（非旧的 `/var/lib/postgresql/data`）；本机保留 `KB_EMBEDDING_PROVIDER=ollama` 默认，不影响本地 bge-m3 数据与评测基线。
 
 ## 八、维护约定
 
